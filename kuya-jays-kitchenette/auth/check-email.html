@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verify Your Email | Kuya Jay's Kitchenette</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Mulish:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/header-footer.css" />
+    <link rel="stylesheet" href="../css/registration.css" />
+  </head>
+  <body>
+    <div data-include="header" data-base="../"></div>
+
+    <main class="auth-bg">
+      <section class="card">
+        <div class="card-head">
+          <img src="../images/kitchenette_logo.jpg" alt="" />
+          <div>
+            <h1 id="verification-title">Check Your Email</h1>
+            <p>If this address can be used to continue, a verification code has been sent.</p>
+          </div>
+        </div>
+        <form id="otp-form" novalidate>
+          <label>
+            Six-digit verification code *
+            <input
+              type="text"
+              name="otp"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              aria-describedby="otp-error"
+              required
+            />
+            <small id="otp-error"></small>
+          </label>
+          <p class="form-error" role="alert" aria-live="polite"></p>
+          <p class="otp-status" role="status" aria-live="polite"></p>
+          <button type="submit" id="verify-code">Verify Email</button>
+          <button type="button" class="resend-button" id="resend-code" disabled>
+            Resend code
+          </button>
+          <p class="switch">Already verified? <a href="login.html">Return to login</a></p>
+        </form>
+        <div class="verified-view" id="verified-view" hidden>
+          <p class="success-message" role="status">Your email is verified and your account is ready.</p>
+          <a class="return-login" href="login.html">Return to login</a>
+        </div>
+      </section>
+    </main>
+
+    <div data-include="footer" data-base="../"></div>
+    <script src="../js/include.js"></script>
+    <script src="../js/registration-otp.js"></script>
+  </body>
+</html>
