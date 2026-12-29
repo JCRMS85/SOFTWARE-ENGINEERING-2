@@ -1,4 +1,3 @@
-// Loads the shared header and footer, and fixes their paths
 document.querySelectorAll("[data-include]").forEach(async (box) => {
   const base = box.dataset.base || "";
   const res = await fetch(`${base}includes/${box.dataset.include}.html`);
