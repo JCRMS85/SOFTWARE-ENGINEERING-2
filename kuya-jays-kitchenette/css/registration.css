@@ -1,0 +1,206 @@
+.auth-bg {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 80px 16px;
+  background:
+    linear-gradient(#16521b80, #16521b80),
+    url("../images/kitchenette_registration.jpg") center / cover;
+}
+.card {
+  width: 100%;
+  max-width: 512px;
+  background: #fff;
+  box-shadow: 0 16px 40px #0004;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 32px;
+  background: var(--green);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.card-head img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.card-head h1 {
+  font-size: 24px;
+}
+.note {
+  color: var(--yellow);
+}
+form {
+  display: grid;
+  gap: 16px;
+  padding: 32px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+input:not([type="checkbox"]) {
+  width: 100%;
+  padding: 10px 16px;
+  font:
+    400 14px "Instrument Sans",
+    Arial,
+    sans-serif;
+  border: 1px solid var(--tan);
+  border-radius: 8px;
+}
+input.invalid {
+  border-color: var(--red) !important;
+}
+small,
+.form-error {
+  color: var(--red);
+  font-weight: 400;
+  font-size: 12px;
+}
+small:empty,
+.form-error:empty {
+  display: none;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+.check a {
+  font-weight: 700;
+  text-decoration: none;
+}
+.check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--green);
+}
+.box {
+  background: var(--cream);
+  border: 1px solid var(--tan);
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 12px;
+}
+.check.box {
+  font-size: 14px;
+}
+button {
+  padding: 14px;
+  background: var(--green);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  font:
+    700 14px "Instrument Sans",
+    Arial,
+    sans-serif;
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(1.2);
+}
+.switch {
+  border-top: 1px solid #ddd;
+  padding-top: 12px;
+  text-align: center;
+  font-size: 12px;
+}
+.switch a {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Password checklist */
+.rules {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.rules li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rules li::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 1.5px solid #9a9384;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 11px;
+  text-align: center;
+}
+.rules li.met {
+  color: var(--green);
+}
+.rules li.met::before {
+  content: "✓";
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* Eye buttons */
+.pw {
+  position: relative;
+  display: block;
+}
+.pw input:not([type="checkbox"]) {
+  padding-right: 44px;
+}
+.pw input::-ms-reveal {
+  display: none;
+}
+.pw .eye {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: flex;
+  padding: 4px;
+  background: none;
+  color: var(--green);
+}
+.eye svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.eye[aria-pressed="false"] .slash {
+  display: none;
+}
+
+@media (max-width: 540px) {
+  .row,
+  .rules {
+    grid-template-columns: 1fr;
+  }
+  .auth-bg {
+    padding: 24px 12px;
+  }
+  .card-head,
+  form {
+    padding: 24px 20px;
+  }
+}
