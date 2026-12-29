@@ -1,1 +1,164 @@
-<title>Login | Kuya Jay's Kitchenette</title>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | Kuya Jay's Kitchenette</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Mulish:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/header-footer.css" />
+    <link rel="stylesheet" href="../css/login.css" />
+  </head>
+  <body>
+    <div data-include="header" data-base="../"></div>
+
+    <main class="auth-bg login-bg">
+      <section class="login-card">
+        <div class="login-card-head">
+          <img
+            src="../images/kitchenette_logo.jpg"
+            alt="Kuya Jay's Kitchenette Logo"
+          />
+          <div>
+            <h1>Kuya Jay's Kitchenette</h1>
+            <p>Customer Account</p>
+          </div>
+        </div>
+
+        <form id="login-form" class="login-form" method="post" novalidate>
+          <div class="row">
+            <div class="col">
+              <label for="email">
+                Email Address *
+                <div class="input-group">
+                  <span class="input-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                      <path d="M3 7l9 6 9-6"></path>
+                    </svg>
+                  </span>
+                  <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    autocomplete="email"
+                    placeholder="Enter your email address"
+                    maxlength="254"
+                    aria-describedby="email-error"
+                    required
+                  />
+                </div>
+                <small id="email-error" class="field-error"></small>
+              </label>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <label for="password">
+                Password *
+                <div class="input-group">
+                  <span class="input-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                    </svg>
+                  </span>
+                  <input
+                    id="password"
+                    type="password"
+                    name="password"
+                    autocomplete="current-password"
+                    placeholder="Enter your password"
+                    maxlength="64"
+                    aria-describedby="password-error"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="eye"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"
+                      ></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path class="slash" d="M4 4l16 16"></path>
+                    </svg>
+                  </button>
+                </div>
+                <small id="password-error" class="field-error"></small>
+              </label>
+            </div>
+          </div>
+
+          <div class="forgot-row">
+            <a href="forgot-password.html" class="forgot-link"
+              >Forgot Password?</a
+            >
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <div
+                id="captcha-widget"
+                class="captcha-widget"
+                aria-label="CAPTCHA verification"
+                aria-describedby="captcha-error"
+              ></div>
+              <small
+                id="captcha-error"
+                class="field-error"
+                data-error="captcha"
+                role="alert"
+                aria-live="polite"
+              ></small>
+            </div>
+          </div>
+
+          <p class="form-error" role="alert"></p>
+
+          <button type="submit" id="login-btn" class="login-btn">Login</button>
+
+          <div class="register-divider">
+            <a href="registration.html" class="register-link"
+              >Register Account</a
+            >
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <div data-include="footer" data-base="../"></div>
+    <script src="../js/include.js"></script>
+    <script src="../js/login.js"></script>
+  </body>
+</html>
