@@ -76,13 +76,13 @@ function validateRegistrationInput(array $input): array
 
 function verifyCaptcha(string $token): bool
 {
-    $secret = getenv('TURNSTILE_SECRET_KEY');
+    $secret = getenv('RECAPTCHA_SECRET_KEY');
     $expectedHostname = strtolower((string) getenv('APP_HOSTNAME'));
     if (!$secret || !$expectedHostname) {
         throw new RuntimeException('CAPTCHA configuration is incomplete.');
     }
 
-    $request = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    $request = curl_init('https://www.google.com/recaptcha/api/siteverify');
     curl_setopt_array($request, [
         CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => http_build_query([
@@ -100,7 +100,7 @@ function verifyCaptcha(string $token): bool
     curl_close($request);
 
     if ($response === false || $status !== 200) {
-        error_log('Turnstile verification request failed: ' . $error);
+        error_log('reCAPTCHA verification request failed: ' . $error);
         throw new RuntimeException('CAPTCHA verification is unavailable.');
     }
 
