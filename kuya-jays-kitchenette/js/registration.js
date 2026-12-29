@@ -118,9 +118,9 @@ if (form) {
 
       if (!response.ok) {
         if (result.errors) showValidationErrors(result.errors);
-        if (result.errors?.captcha && window.turnstile && captchaWidgetId !== null) {
+        if (window.grecaptcha && captchaWidgetId !== null) {
           captchaToken = "";
-          window.turnstile.reset(captchaWidgetId);
+          window.grecaptcha.reset(captchaWidgetId);
         }
         showErrorMessage(result.message || "Registration could not be completed.");
         return;
@@ -145,7 +145,7 @@ if (form) {
       if (!captchaSiteKey) throw new Error("CAPTCHA configuration is unavailable.");
 
       window.onRegistrationCaptchaLoaded = () => {
-        captchaWidgetId = window.turnstile.render("#captcha-widget", {
+        captchaWidgetId = window.grecaptcha.render("captcha-widget", {
           sitekey: captchaSiteKey,
           callback: (token) => {
             captchaToken = token;
@@ -162,7 +162,7 @@ if (form) {
       };
 
       const script = document.createElement("script");
-      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onRegistrationCaptchaLoaded";
+      script.src = "https://www.google.com/recaptcha/api.js?render=explicit&onload=onRegistrationCaptchaLoaded";
       script.async = true;
       script.defer = true;
       script.onerror = () => {
@@ -198,3 +198,4 @@ if (form) {
 
   initializeCaptcha();
 }
+
