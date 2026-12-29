@@ -1,0 +1,36 @@
+:root {
+  --green: #16521b;
+  --mint: #ddf7d9;
+  --yellow: #ffe100;
+  --cream: #fbf3e0;
+  --tan: #d9c8a0;
+  --text: #4a463c;
+  --red: #b3261e;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: "Instrument Sans", Arial, sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main {
+  flex: 1;
+}
+h1,
+h2,
+.brand {
+  font-family: "Mulish", Arial, sans-serif;
+}
+a {
+  color: var(--green);
+}
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create an Account | Kuya Jay's Kitchenette</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Mulish:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/header-footer.css" />
+    <link rel="stylesheet" href="../css/registration.css" />
+  </head>
+  <body>
+    <div data-include="header" data-base="../"></div>
+
+    <main class="auth-bg">
+      <section class="card">
+        <div class="card-head">
+          <img src="../images/kitchenette_logo.jpg" alt="" />
+          <div>
+            <h1>Create an Account</h1>
+            <p>Enter your details to continue.</p>
+            <p class="note">* Indicates a required field</p>
+          </div>
+        </div>
+
+        <form id="registration-form" method="post" novalidate>
+          <div class="row">
+            <label
+              >First Name *
+              <input
+                name="first_name"
+                autocomplete="given-name"
+                placeholder="Enter your First Name"
+                required
+              />
+              <small></small>
+            </label>
+            <label
+              >Last Name *
+              <input
+                name="last_name"
+                autocomplete="family-name"
+                placeholder="Enter your Last Name"
+                required
+              />
+              <small></small>
+            </label>
+          </div>
+          <label
+            >Email Address *
+            <input
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="Enter your Email Address"
+              required
+            />
+            <small></small>
+          </label>
+          <label
+            >Mobile Number *
+            <input
+              type="tel"
+              name="mobile"
+              autocomplete="tel"
+              inputmode="numeric"
+              maxlength="13"
+              placeholder="0917 123 4567"
+              required
+            />
+            <small></small>
+          </label>
+          <div class="row">
+            <label
+              >Password *
+              <span class="pw">
+                <input
+                  type="password"
+                  name="password"
+                  autocomplete="new-password"
+                  placeholder="Enter your Password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="eye"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                    <path class="slash" d="M4 4l16 16" />
+                  </svg>
+                </button>
+              </span>
+              <small></small>
+            </label>
+            <label
+              >Confirm Password *
+              <span class="pw">
+                <input
+                  type="password"
+                  name="confirm"
+                  autocomplete="new-password"
+                  placeholder="Confirm your Password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="eye"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                    <path class="slash" d="M4 4l16 16" />
+                  </svg>
+                </button>
+              </span>
+              <small></small>
+            </label>
+          </div>
+
+          <div class="box">
+            <strong>Password strength:</strong>
+            <ul class="rules">
+              <li data-rule="length">At least 8 characters</li>
+              <li data-rule="upper">At least 1 uppercase letter</li>
+              <li data-rule="lower">At least 1 lowercase letter</li>
+              <li data-rule="digit">At least 1 digit (0-9)</li>
+              <li data-rule="special">At least 1 special character</li>
+            </ul>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" name="terms" required />
+            <span
+              >I agree to the
+              <a href="../pages/terms.html">Terms of Service</a> and
+              <a href="../pages/privacy.html">Privacy Policy</a></span
+            >
+          </label>
+          <label class="check box">
+            <input type="checkbox" name="captcha" required />
+            <span>I am not a robot (CAPTCHA) *</span>
+          </label>
+
+          <p class="form-error" role="alert"></p>
+          <button type="submit">Create Account</button>
+          <p class="switch">
+            Already have an account? <a href="login.html">Login</a>
+          </p>
+        </form>
+      </section>
+    </main>
+
+    <div data-include="footer" data-base="../"></div>
+    <script src="../js/include.js"></script>
+    <script src="../js/registration.js"></script>
+  </body>
+</html>
