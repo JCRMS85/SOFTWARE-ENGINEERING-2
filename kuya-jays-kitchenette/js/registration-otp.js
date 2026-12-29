@@ -1,7 +1,10 @@
 const otpForm = document.querySelector("#otp-form");
 
 if (otpForm) {
-  const apiUrl = new URL("../../backend/auth/registration.php", window.location.href);
+  const apiUrl = new URL(
+    "../../backend/auth/registration.php",
+    window.location.href,
+  );
   const otpInput = otpForm.elements.otp;
   const otpError = document.querySelector("#otp-error");
   const formError = otpForm.querySelector(".form-error");
@@ -15,13 +18,15 @@ if (otpForm) {
   function showOtpVerificationView() {
     otpForm.hidden = false;
     document.querySelector("#verified-view").hidden = true;
-    document.querySelector("#verification-title").textContent = "Check Your Email";
+    document.querySelector("#verification-title").textContent =
+      "Check Your Email";
   }
 
   function showAccountVerifiedView() {
     otpForm.hidden = true;
     document.querySelector("#verified-view").hidden = false;
-    document.querySelector("#verification-title").textContent = "Email Verified";
+    document.querySelector("#verification-title").textContent =
+      "Email Verified";
   }
 
   function showSuccessMessage(message) {
@@ -56,7 +61,8 @@ if (otpForm) {
       body: JSON.stringify({ action, flowToken, ...values }),
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.message || "The request could not be completed.");
+    if (!response.ok)
+      throw new Error(result.message || "The request could not be completed.");
     if (result.flowToken) {
       flowToken = result.flowToken;
       sessionStorage.setItem(flowTokenKey, flowToken);
@@ -85,12 +91,15 @@ if (otpForm) {
       });
       sessionStorage.removeItem(flowTokenKey);
       clearInterval(resendTimer);
-      document.querySelector("#verified-view .success-message").textContent = result.message;
+      document.querySelector("#verified-view .success-message").textContent =
+        result.message;
       showAccountVerifiedView();
     } catch (error) {
-      showErrorMessage(error instanceof TypeError
-        ? "Verification is temporarily unavailable. Please try again."
-        : error.message);
+      showErrorMessage(
+        error instanceof TypeError
+          ? "Verification is temporarily unavailable. Please try again."
+          : error.message,
+      );
     } finally {
       verifyButton.disabled = false;
     }
@@ -105,9 +114,11 @@ if (otpForm) {
       showSuccessMessage(result.message);
       setResendCooldown(60);
     } catch (error) {
-      showErrorMessage(error instanceof TypeError
-        ? "A new code could not be requested. Please try again."
-        : error.message);
+      showErrorMessage(
+        error instanceof TypeError
+          ? "A new code could not be requested. Please try again."
+          : error.message,
+      );
       resendButton.disabled = false;
     }
   }

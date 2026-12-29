@@ -1,7 +1,10 @@
 const form = document.querySelector("#registration-form");
 
 if (form) {
-  const apiUrl = new URL("../../backend/auth/registration.php", window.location.href);
+  const apiUrl = new URL(
+    "../../backend/auth/registration.php",
+    window.location.href,
+  );
   const formError = form.querySelector(".form-error");
   const submitButton = form.querySelector("#create-account");
   const passwordInput = form.elements.password;
@@ -10,9 +13,10 @@ if (form) {
   let captchaToken = "";
 
   const passwordRules = {
-    length: (value) => Array.from(value).length >= 8
-      && Array.from(value).length <= 64
-      && new TextEncoder().encode(value).length <= 72,
+    length: (value) =>
+      Array.from(value).length >= 8 &&
+      Array.from(value).length <= 64 &&
+      new TextEncoder().encode(value).length <= 72,
     upper: (value) => /[A-Z]/.test(value),
     lower: (value) => /[a-z]/.test(value),
     digit: (value) => /\d/.test(value),
@@ -37,7 +41,9 @@ if (form) {
   }
 
   function showValidationErrors(errors) {
-    Object.entries(errors).forEach(([name, message]) => showFieldError(name, message));
+    Object.entries(errors).forEach(([name, message]) =>
+      showFieldError(name, message),
+    );
     const firstInvalid = form.querySelector('[aria-invalid="true"]');
     firstInvalid?.focus();
   }
@@ -45,7 +51,9 @@ if (form) {
   function clearErrors() {
     formError.textContent = "";
     captchaError.textContent = "";
-    form.querySelectorAll(".invalid").forEach((input) => input.classList.remove("invalid"));
+    form
+      .querySelectorAll(".invalid")
+      .forEach((input) => input.classList.remove("invalid"));
     form.querySelectorAll('[aria-invalid="true"]').forEach((input) => {
       input.removeAttribute("aria-invalid");
     });
@@ -56,7 +64,9 @@ if (form) {
 
   function updatePasswordRules() {
     Object.entries(passwordRules).forEach(([name, test]) => {
-      form.querySelector(`[data-rule="${name}"]`).classList.toggle("met", test(passwordInput.value));
+      form
+        .querySelector(`[data-rule="${name}"]`)
+        .classList.toggle("met", test(passwordInput.value));
     });
   }
 
@@ -71,28 +81,41 @@ if (form) {
     };
     const errors = {};
 
-    for (const [name, label] of [["first_name", "First name"], ["last_name", "Last name"]]) {
+    for (const [name, label] of [
+      ["first_name", "First name"],
+      ["last_name", "Last name"],
+    ]) {
       if (!values[name]) errors[name] = `${label} is required.`;
-      else if (values[name].length > 80) errors[name] = `${label} must be 80 characters or fewer.`;
+      else if (values[name].length > 80)
+        errors[name] = `${label} must be 80 characters or fewer.`;
     }
     if (!values.email) errors.email = "Email address is required.";
-    else if (values.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+    else if (
+      values.email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)
+    ) {
       errors.email = "Enter a valid email address.";
     }
-    if (!values.contact_number) errors.contact_number = "Mobile number is required.";
+    if (!values.contact_number)
+      errors.contact_number = "Mobile number is required.";
     else if (!/^09\d{9}$/.test(values.contact_number)) {
       errors.contact_number = "Use 11 digits starting with 09.";
     }
     if (!values.password) errors.password = "Password is required.";
-    else if (!Object.values(passwordRules).every((test) => test(values.password))) {
-      errors.password = "Use 8-64 characters with uppercase, lowercase, a number, and a symbol.";
+    else if (
+      !Object.values(passwordRules).every((test) => test(values.password))
+    ) {
+      errors.password =
+        "Use 8-64 characters with uppercase, lowercase, a number, and a symbol.";
     }
-    if (!values.confirm_password) errors.confirm_password = "Please confirm your password.";
+    if (!values.confirm_password)
+      errors.confirm_password = "Please confirm your password.";
     else if (values.confirm_password !== values.password) {
       errors.confirm_password = "Passwords do not match.";
     }
     if (!form.elements.agreedToTerms.checked) {
-      errors.agreedToTerms = "Please accept the Terms of Service and Privacy Policy.";
+      errors.agreedToTerms =
+        "Please accept the Terms of Service and Privacy Policy.";
     }
     if (!captchaToken) errors.captcha = "Please complete the CAPTCHA.";
 
@@ -118,18 +141,26 @@ if (form) {
 
       if (!response.ok) {
         if (result.errors) showValidationErrors(result.errors);
-        if (result.errors?.captcha && window.turnstile && captchaWidgetId !== null) {
+        if (
+          result.errors?.captcha &&
+          window.grecaptcha &&
+          captchaWidgetId !== null
+        ) {
           captchaToken = "";
-          window.turnstile.reset(captchaWidgetId);
+          window.grecaptcha.reset(captchaWidgetId);
         }
-        showErrorMessage(result.message || "Registration could not be completed.");
+        showErrorMessage(
+          result.message || "Registration could not be completed.",
+        );
         return;
       }
 
       sessionStorage.setItem("registrationFlowToken", result.flowToken);
       location.assign("check-email.html");
     } catch (error) {
-      showErrorMessage("Registration is temporarily unavailable. Please try again later.");
+      showErrorMessage(
+        "Registration is temporarily unavailable. Please try again later.",
+      );
     } finally {
       submitButton.disabled = false;
       submitButton.textContent = "Create Account";
@@ -138,14 +169,21 @@ if (form) {
 
   async function initializeCaptcha() {
     try {
-      const configUrl = new URL("../../backend/auth/registration_config.php", window.location.href);
-      const response = await fetch(configUrl, { headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("CAPTCHA configuration is unavailable.");
+      const configUrl = new URL(
+        "../../backend/auth/registration_config.php",
+        window.location.href,
+      );
+      const response = await fetch(configUrl, {
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok)
+        throw new Error("CAPTCHA configuration is unavailable.");
       const { captchaSiteKey } = await response.json();
-      if (!captchaSiteKey) throw new Error("CAPTCHA configuration is unavailable.");
+      if (!captchaSiteKey)
+        throw new Error("CAPTCHA configuration is unavailable.");
 
       window.onRegistrationCaptchaLoaded = () => {
-        captchaWidgetId = window.turnstile.render("#captcha-widget", {
+        captchaWidgetId = window.grecaptcha.render("captcha-widget", {
           sitekey: captchaSiteKey,
           callback: (token) => {
             captchaToken = token;
@@ -156,21 +194,25 @@ if (form) {
           },
           "error-callback": () => {
             captchaToken = "";
-            captchaError.textContent = "CAPTCHA could not load. Refresh the page and try again.";
+            captchaError.textContent =
+              "CAPTCHA could not load. Refresh the page and try again.";
           },
         });
       };
 
       const script = document.createElement("script");
-      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onRegistrationCaptchaLoaded";
+      script.src =
+        "https://www.google.com/recaptcha/api.js?render=explicit&onload=onRegistrationCaptchaLoaded";
       script.async = true;
       script.defer = true;
       script.onerror = () => {
-        captchaError.textContent = "CAPTCHA could not load. Refresh the page and try again.";
+        captchaError.textContent =
+          "CAPTCHA could not load. Refresh the page and try again.";
       };
       document.head.append(script);
     } catch (error) {
-      captchaError.textContent = "CAPTCHA is temporarily unavailable. Please try again later.";
+      captchaError.textContent =
+        "CAPTCHA is temporarily unavailable. Please try again later.";
     }
   }
 
@@ -180,7 +222,10 @@ if (form) {
       const show = input.type === "password";
       input.type = show ? "text" : "password";
       button.setAttribute("aria-pressed", String(show));
-      button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      button.setAttribute(
+        "aria-label",
+        show ? "Hide password" : "Show password",
+      );
     });
   });
 
