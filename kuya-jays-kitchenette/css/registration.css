@@ -70,15 +70,23 @@ small,
   font-weight: 400;
   font-size: 12px;
 }
+small:not(:empty) {
+  display: block;
+}
 small:empty,
 .form-error:empty {
   display: none;
 }
 .check {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-weight: 400;
+}
+.check small {
+  flex-basis: 100%;
+  margin-left: 24px;
 }
 .check a {
   font-weight: 700;
@@ -88,6 +96,43 @@ small:empty,
   width: 16px;
   height: 16px;
   accent-color: var(--green);
+}
+.captcha-label {
+  display: grid;
+  gap: 8px;
+}
+.captcha-label small {
+  font-weight: 400;
+}
+.resend-button {
+  background: transparent;
+  color: var(--green);
+  text-decoration: underline;
+}
+.resend-button:disabled {
+  background: transparent;
+  color: #777;
+}
+.verified-view {
+  padding: 32px;
+}
+.success-message {
+  color: var(--green);
+  font-weight: 700;
+}
+.return-login {
+  display: inline-block;
+  padding: 12px 0;
+  color: var(--green);
+  font-weight: 700;
+}
+form[hidden],
+.verified-view[hidden] {
+  display: none;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
 }
 .box {
   background: var(--cream);
