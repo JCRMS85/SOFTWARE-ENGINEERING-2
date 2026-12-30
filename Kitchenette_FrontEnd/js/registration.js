@@ -2,7 +2,7 @@
 
 if (form) {
   const apiUrl = new URL(
-    "../../backend/auth/registration.php",
+    "../../Kitchenette_BackEnd/auth/registration.php",
     window.location.href,
   );
   const formError = form.querySelector(".form-error");
@@ -166,7 +166,7 @@ if (form) {
   async function initializeCaptcha() {
     try {
       const configUrl = new URL(
-        "../../backend/auth/registration_config.php",
+        "../../Kitchenette_BackEnd/auth/registration_config.php",
         window.location.href,
       );
       const response = await fetch(configUrl, {

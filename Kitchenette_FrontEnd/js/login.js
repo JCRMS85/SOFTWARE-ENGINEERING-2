@@ -2,9 +2,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.querySelector("#login-form");
   if (!form) return;
 
-  const apiUrl = new URL("../../backend/auth/login.php", window.location.href);
+  const apiUrl = new URL(
+    "../../Kitchenette_BackEnd/auth/login.php",
+    window.location.href,
+  );
   const configUrl = new URL(
-    "../../backend/auth/registration_config.php",
+    "../../Kitchenette_BackEnd/auth/registration_config.php",
     window.location.href,
   );
 
