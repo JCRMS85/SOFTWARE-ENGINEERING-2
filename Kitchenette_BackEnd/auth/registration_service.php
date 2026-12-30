@@ -1,5 +1,3 @@
-//NEED POLISHING SINCE D PA ALIGN SA PAPER
-
 <?php
 declare(strict_types=1);
 
