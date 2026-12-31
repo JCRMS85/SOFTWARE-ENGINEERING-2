@@ -18,8 +18,16 @@
 /* "I agree" line */
 .card label.check {
   display: flex;
+  align-items: flex-start;
   gap: 8px;
   font-weight: 400;
+}
+.card label.check input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--green);
 }
 
 /* Text inside the Terms and Privacy pop-up */

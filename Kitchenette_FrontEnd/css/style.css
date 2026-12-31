@@ -1,5 +1,5 @@
 /* Fonts are loaded here, so every page gets the same ones */
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;700&family=Mulish:wght@700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Mulish:wght@700&display=swap");
 
 :root {
   --green: #16521b;
@@ -19,8 +19,10 @@ body {
   font-family: "Instrument Sans", Arial, sans-serif;
   color: var(--text);
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 main {
   flex: 1;
@@ -44,8 +46,10 @@ input {
   font-family: inherit;
 }
 
-/* Always keep room for the scrollbar, so the header links sit in the
-   same place on short pages (Home) and long pages (Login) */
-html {
-  scrollbar-gutter: stable;
+/* Always keep room for the scrollbar on desktop, so the header links sit in
+   the same place on short pages (Home) and long pages (Login) */
+@media (min-width: 1024px) {
+  html {
+    scrollbar-gutter: stable;
+  }
 }

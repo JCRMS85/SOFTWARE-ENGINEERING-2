@@ -44,7 +44,7 @@ document.querySelectorAll("[data-include]").forEach(async (box) => {
     const attr = el.tagName === "A" ? "href" : "src";
     const path = el.getAttribute(attr);
     if (!/^(#|http|mailto|tel)/.test(path)) el.setAttribute(attr, base + path);
-    // mark the link of the current page, so the header can underline it
+    // mark the link of the current page, so the header can underline/highlight it
     const here = location.pathname.replace(/\/$/, "/index.html");
     if (
       el.tagName === "A" &&
@@ -55,4 +55,55 @@ document.querySelectorAll("[data-include]").forEach(async (box) => {
   if (box.dataset.include === "header" && signedIn())
     showLogout(part.content, base);
   box.replaceWith(part.content);
+});
+
+// ----- Side drawer menu (phones and tablets) -----
+// Listen on document because the shared header loads asynchronously.
+function setNavOpen(open, restoreFocus = false) {
+  const nav = document.querySelector(".site-header nav");
+  const button = document.querySelector(".menu-btn");
+  const backdrop = document.querySelector(".nav-backdrop");
+  if (!nav || !button) return;
+
+  nav.classList.toggle("open", open);
+  backdrop?.classList.toggle("open", open);
+  document.body.classList.toggle("nav-open", open);
+  button.setAttribute("aria-expanded", String(open));
+
+  if (open) {
+    nav.querySelector(".drawer-close")?.focus();
+  } else if (restoreFocus) {
+    button.focus();
+  }
+}
+
+document.addEventListener("click", (event) => {
+  if (event.target.closest(".menu-btn")) {
+    const nav = document.querySelector(".site-header nav");
+    const isOpen = Boolean(nav?.classList.contains("open"));
+    setNavOpen(!isOpen, isOpen);
+    return;
+  }
+  if (event.target.closest(".drawer-close, .nav-backdrop")) {
+    setNavOpen(false, true);
+    return;
+  }
+  if (event.target.closest(".site-header nav a")) {
+    if (document.querySelector(".site-header nav.open")) {
+      setNavOpen(false);
+    }
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Escape" &&
+    document.querySelector(".site-header nav.open")
+  ) {
+    setNavOpen(false, true);
+  }
+});
+
+matchMedia("(min-width: 1024px)").addEventListener("change", (event) => {
+  if (event.matches) setNavOpen(false);
 });
