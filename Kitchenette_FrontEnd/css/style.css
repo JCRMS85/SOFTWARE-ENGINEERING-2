@@ -1,3 +1,6 @@
+/* Fonts are loaded here, so every page gets the same ones */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;700&family=Mulish:wght@700&display=swap");
+
 :root {
   --green: #16521b;
   --mint: #ddf7d9;
@@ -33,4 +36,16 @@ a {
 :focus-visible {
   outline: 3px solid var(--yellow);
   outline-offset: 2px;
+}
+
+/* Buttons and boxes do not inherit the page font unless we say so */
+button,
+input {
+  font-family: inherit;
+}
+
+/* Always keep room for the scrollbar, so the header links sit in the
+   same place on short pages (Home) and long pages (Login) */
+html {
+  scrollbar-gutter: stable;
 }

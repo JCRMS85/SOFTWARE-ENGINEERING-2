@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home | Kuya Jay's Kitchenette</title>
+    <!-- Same style files on every page keeps the design consistent -->
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/header-footer.css" />
+    <link rel="stylesheet" href="css/form.css" />
+  </head>
+  <body>
+    <!-- Shared header (loaded by include.js) -->
+    <div data-include="header"></div>
+
+    <!-- Same background and card as the login page -->
+    <main class="auth-bg">
+      <section class="card">
+        <div class="card-head">
+          <img src="images/kitchenette_logo.jpg" alt="Logo" />
+          <div>
+            <h1>Kuya Jay's Kitchenette</h1>
+            <p>Family-run Filipino catering</p>
+          </div>
+        </div>
+        <div class="done">
+          <h2>Welcome</h2>
+          <p class="hint">The full home page is coming soon.</p>
+          <a class="submit-btn" data-guest href="auth/login_customer.html">Go to Login</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared footer -->
+    <div data-include="footer"></div>
+    <script src="js/include.js"></script>
+  </body>
+</html>
