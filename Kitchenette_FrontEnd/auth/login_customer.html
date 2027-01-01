@@ -4,18 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Login | Kuya Jay's Kitchenette</title>
-    <!-- Same style files on every page keeps the design consistent -->
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/header-footer.css" />
     <link rel="stylesheet" href="../css/form.css" />
     <link rel="stylesheet" href="../css/login.css" />
   </head>
   <body>
-    <!-- Shared header (loaded by include.js) -->
     <div data-include="header" data-base="../"></div>
     <main class="auth-bg login-bg">
       <section class="card">
-        <!-- Green top of the card -->
         <div class="card-head">
           <img src="../images/kitchenette_logo.jpg" alt="Logo" />
           <div>
@@ -23,9 +20,7 @@
             <p>Customer Account</p>
           </div>
         </div>
-        <!-- The form. JavaScript checks it before sending -->
         <form id="login-form" novalidate>
-          <!-- Main error message -->
           <p class="form-error" role="alert"></p>
           <label
             >Email Address *
@@ -33,6 +28,7 @@
               ><input
                 name="email"
                 type="email"
+                autocomplete="email"
                 placeholder="Enter your email address"
                 maxlength="254"
             /></span>
@@ -44,6 +40,7 @@
               ><input
                 name="password"
                 type="password"
+                autocomplete="current-password"
                 placeholder="Enter your password"
                 maxlength="64" /><button
                 type="button"
@@ -54,7 +51,6 @@
             <small></small>
           </label>
           <a class="forgot" href="forgot-password.html">Forgot Password?</a>
-          <!-- reCAPTCHA and its error -->
           <div id="captcha"></div>
           <small id="captcha-error" class="below"></small>
           <button type="submit" class="submit-btn">Login</button>
@@ -64,16 +60,20 @@
             >
           </p>
         </form>
-        <!-- Shown when the password is right but the email is not verified -->
         <dialog id="unverified">
           <p class="form-error" role="alert"></p>
-          <button type="button" class="submit-btn">Verify Email</button>
+          <div class="dialog-actions">
+            <button type="button" class="secondary-btn" id="close-unverified">
+              Close
+            </button>
+            <button type="button" class="submit-btn" id="go-verify">
+              Verify Email
+            </button>
+          </div>
         </dialog>
       </section>
     </main>
-    <!-- Shared footer -->
     <div data-include="footer" data-base="../"></div>
-    <!-- Scripts: shared helpers first, then this page -->
     <script src="../js/include.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/form-helpers.js"></script>

@@ -1,21 +1,18 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Create an Account | Kuya Jay's Kitchenette</title>
-    <!-- Same style files on every page keeps the design consistent -->
-    <link rel="stylesheet" href="../css/style.css?v=2" />
-    <link rel="stylesheet" href="../css/header-footer.css?v=2" />
-    <link rel="stylesheet" href="../css/form.css?v=2" />
-    <link rel="stylesheet" href="../css/registration.css?v=2" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/header-footer.css" />
+    <link rel="stylesheet" href="../css/form.css" />
+    <link rel="stylesheet" href="../css/registration.css" />
   </head>
   <body>
-    <!-- Shared header (loaded by include.js) -->
     <div data-include="header" data-base="../"></div>
     <main class="auth-bg registration-bg">
       <section class="card">
-        <!-- Green top of the card -->
         <div class="card-head">
           <img src="../images/kitchenette_logo.jpg" alt="Logo" />
           <div>
@@ -25,9 +22,7 @@
             </p>
           </div>
         </div>
-        <!-- The form. JavaScript checks it before sending -->
         <form id="registration-form" novalidate>
-          <!-- Main error message -->
           <p class="form-error" role="alert"></p>
           <div class="row">
             <label
@@ -36,8 +31,9 @@
                 ><input
                   name="first_name"
                   type="text"
+                  autocomplete="given-name"
                   placeholder="Enter your First Name"
-                  maxlength="80"
+                  maxlength="100"
               /></span>
               <small></small>
             </label>
@@ -47,8 +43,9 @@
                 ><input
                   name="last_name"
                   type="text"
+                  autocomplete="family-name"
                   placeholder="Enter your Last Name"
-                  maxlength="80"
+                  maxlength="100"
               /></span>
               <small></small>
             </label>
@@ -59,6 +56,7 @@
               ><input
                 name="email"
                 type="email"
+                autocomplete="email"
                 placeholder="Enter your Email Address"
                 maxlength="254"
             /></span>
@@ -70,8 +68,10 @@
               ><input
                 name="contact_number"
                 type="tel"
+                inputmode="numeric"
+                autocomplete="tel"
                 placeholder="0917 123 4567"
-                maxlength="13"
+                maxlength="15"
             /></span>
             <small></small>
           </label>
@@ -82,6 +82,7 @@
                 ><input
                   name="password"
                   type="password"
+                  autocomplete="new-password"
                   placeholder="Enter your Password"
                   maxlength="64" /><button
                   type="button"
@@ -97,6 +98,7 @@
                 ><input
                   name="confirm_password"
                   type="password"
+                  autocomplete="new-password"
                   placeholder="Re-enter password"
                   maxlength="64" /><button
                   type="button"
@@ -107,9 +109,14 @@
               <small></small>
             </label>
           </div>
-          <!-- Password checklist, ticked while typing -->
           <ul class="rules">
             <li class="rules-title">Password Requirements:</li>
+            <li class="strength-row" aria-live="polite">
+              <span class="strength-bar"
+                ><span class="strength-fill"></span
+              ></span>
+              <span class="strength-label">Strength: —</span>
+            </li>
             <li data-rule="length">At least 8 characters</li>
             <li data-rule="upper">1 uppercase letter</li>
             <li data-rule="lower">1 lowercase letter</li>
@@ -130,7 +137,6 @@
             ></label
           >
           <small id="terms-error" class="below"></small>
-          <!-- reCAPTCHA and its error -->
           <div id="captcha"></div>
           <small id="captcha-error" class="below"></small>
           <button type="submit" class="submit-btn">Create Account</button>
@@ -140,14 +146,12 @@
         </form>
       </section>
     </main>
-    <!-- Shared footer -->
     <div data-include="footer" data-base="../"></div>
-    <!-- Scripts: shared helpers first, then this page -->
-    <script src="../js/include.js?v=2"></script>
-    <script src="../js/api.js?v=2"></script>
-    <script src="../js/form-helpers.js?v=2"></script>
-    <script src="../js/captcha.js?v=2"></script>
-    <script src="../js/registration.js?v=2"></script>
-    <script src="../js/popup.js?v=2"></script>
+    <script src="../js/include.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/form-helpers.js"></script>
+    <script src="../js/captcha.js"></script>
+    <script src="../js/registration.js"></script>
+    <script src="../js/popup.js"></script>
   </body>
 </html>
