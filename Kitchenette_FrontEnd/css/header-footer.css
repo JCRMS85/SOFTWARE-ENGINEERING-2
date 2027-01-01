@@ -22,6 +22,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
 }
 .site-header a {
   color: #fff;
@@ -64,4 +66,227 @@
   padding: 16px;
   text-align: center;
   font-size: 12px;
+}
+
+/* Underlines the link of the page you are on (desktop) */
+.site-header nav a[aria-current="page"]:not(.login-btn) {
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* Mobile-only elements hidden on laptops and desktops */
+.menu-btn,
+.drawer-head,
+.nav-backdrop {
+  display: none;
+}
+
+/* Locks page scrolling while the side drawer is open */
+body.nav-open {
+  overflow: hidden;
+}
+
+/* Phones and tablets (up to 1023px): left-side slide-out drawer */
+@media (max-width: 1023px) {
+  .site-header {
+    position: relative;
+    z-index: 100;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+  .brand {
+    min-width: 0;
+    font-size: clamp(15px, 4.2vw, 18px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand img {
+    width: 36px;
+    height: 36px;
+  }
+  .menu-btn {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: #fff;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .menu-btn:hover,
+  .menu-btn:active {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  /* Dark backdrop behind the open drawer */
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.25s ease,
+      visibility 0.25s ease;
+  }
+  .nav-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* Slide-out drawer panel */
+  .site-header nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1000;
+    width: min(300px, 82vw);
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 6px;
+    padding: 0 0 calc(20px + env(safe-area-inset-bottom));
+    background: #fff;
+    color: var(--green);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.28);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.28s;
+  }
+  .site-header nav.open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  /* Green top bar with logo, brand name, close button, and yellow line */
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+    padding: 14px 12px 14px 16px;
+    margin-bottom: 10px;
+    background: var(--green);
+    color: #fff;
+    border-bottom: 3px solid var(--yellow);
+  }
+  .drawer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    font-family: "Mulish", Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .drawer-brand img {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .drawer-close {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: #fff;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .drawer-close:hover,
+  .drawer-close:active {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  /* Drawer nav items */
+  .site-header nav a {
+    position: relative;
+    overflow: hidden;
+    color: var(--green);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 13px 16px 13px 20px;
+    margin: 0 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background-color 0.18s ease;
+  }
+  .site-header nav a:hover {
+    background: var(--mint);
+    text-decoration: none;
+  }
+  .site-header nav a[aria-current="page"]:not(.login-btn) {
+    background: var(--mint);
+    text-decoration: none;
+  }
+  .site-header nav a[aria-current="page"]:not(.login-btn)::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--green);
+  }
+
+  /* Login / Logout button pinned to the bottom */
+  .site-header .login-btn {
+    flex-shrink: 0;
+    margin: auto 12px 0;
+    padding: 14px 16px;
+    background: var(--green);
+    color: #fff;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .site-header nav a.login-btn:hover {
+    background: var(--green);
+    color: #fff;
+    filter: brightness(1.15);
+  }
+
+  .cols {
+    padding: 24px 20px;
+    gap: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header nav,
+  .nav-backdrop {
+    transition: none;
+  }
 }

@@ -1,14 +1,34 @@
 <header class="site-header">
+  <!-- Menu button, shown only on phones and tablets -->
+  <button
+    type="button"
+    class="menu-btn"
+    aria-label="Open menu"
+    aria-expanded="false"
+  >
+    &#9776;
+  </button>
   <a class="brand" href="index.html">
     <img src="images/kitchenette_logo.jpg" alt="" />
-    Kuya Jay's Kitchenette
+    <span>Kuya Jay's Kitchenette</span>
   </a>
-  <nav>
+  <nav aria-label="Main navigation">
+    <!-- Drawer header, shown only inside the mobile/tablet side menu -->
+    <div class="drawer-head">
+      <span class="drawer-brand">
+        <img src="images/kitchenette_logo.jpg" alt="" />
+        <span>Kuya Jay's Kitchenette</span>
+      </span>
+      <button type="button" class="drawer-close" aria-label="Close menu">
+        &times;
+      </button>
+    </div>
     <a href="index.html">Home</a>
     <a href="pages/services.html">Catering Services</a>
     <a href="pages/gallery.html">Event Gallery</a>
     <a href="pages/packages.html">Packages &amp; Pricing</a>
     <a href="pages/contact.html">Contact Us</a>
-    <a class="login-btn" href="auth/login.html">Login</a>
+    <a class="login-btn" href="auth/login_customer.html">Login</a>
   </nav>
+  <div class="nav-backdrop" aria-hidden="true"></div>
 </header>

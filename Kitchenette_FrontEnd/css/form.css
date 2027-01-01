@@ -1,0 +1,361 @@
+/* Shared design for every card page: home, login, register, reset, info */
+
+/* Page background: a photo with a green tint, card in the middle */
+.auth-bg {
+  display: grid;
+  place-items: center;
+  padding: 64px 16px;
+  background: center / cover;
+  background-image:
+    linear-gradient(#16521b80, #16521b80),
+    url("../images/kitchenette_login.jpg");
+}
+
+/* White card with a green top */
+.card {
+  width: 100%;
+  max-width: 512px;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 16px 40px #0004;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 32px;
+  background: var(--green);
+  color: #fff;
+  border-bottom: 3px solid var(--yellow);
+  font-size: 13px;
+}
+.card-head img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.card-head h1 {
+  font-size: 22px;
+}
+.card h2 {
+  font-size: 20px;
+  color: #222;
+}
+.card a {
+  font-weight: 700;
+  text-decoration: none;
+}
+.hint {
+  font-size: 13px;
+}
+
+/* Form layout */
+.card form {
+  display: grid;
+  gap: 16px;
+  padding: 32px;
+}
+.card label {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Text box */
+.field {
+  position: relative;
+  display: block;
+}
+.field input {
+  width: 100%;
+  padding: 11px 40px 11px 14px;
+  border: 1px solid var(--tan);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.invalid input {
+  border-color: var(--red);
+}
+
+/* Mail and lock icons on the left side of a box */
+.mail input,
+.lock input {
+  padding-left: 40px;
+}
+.mail::before,
+.lock::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 16px;
+  height: 16px;
+  background: center / contain no-repeat;
+  pointer-events: none;
+}
+.mail::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8172' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 5h18v14H3zM3 7l9 6 9-6'/%3E%3C/svg%3E");
+}
+.lock::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8172' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 11h14v10H5zM8 11V7a4 4 0 018 0v4'/%3E%3C/svg%3E");
+}
+
+/* Hide the browser's own eye (Edge adds one), so only ours shows */
+.field input::-ms-reveal,
+.field input::-ms-clear {
+  display: none;
+}
+
+/* Our eye button. Password hidden = eye with a slash */
+.eye {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  background: center / 18px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316521b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M4 4l16 16'/%3E%3C/svg%3E");
+}
+/* Password visible = open eye */
+.eye.showing {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316521b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+}
+
+/* Error messages: under a box (small) and at the top of a form (.form-error) */
+small,
+.form-error {
+  position: relative;
+  display: block;
+  padding-left: 20px;
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+/* The same circled "!" icon in front of every error */
+small::before,
+.form-error::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 15px;
+  height: 15px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3261e' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 7v6M12 17h.01'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+/* The top message sits in a red box, with a bold first line */
+.form-error {
+  padding: 12px 12px 12px 36px;
+  border: 1px solid #e3b7b3;
+  border-radius: 8px;
+  background: #fbeae8;
+  white-space: pre-line;
+}
+.form-error::before {
+  left: 12px;
+  top: 12px;
+}
+.form-error::first-line {
+  font-weight: 700;
+}
+/* Keeps the CAPTCHA and terms errors close to their item */
+.below {
+  margin-top: -10px;
+}
+/* No message = nothing shown, not even the icon */
+small:empty,
+.form-error:empty {
+  display: none;
+}
+
+/* Password checklist (register and reset password) */
+.rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 16px;
+  list-style: none;
+  background: var(--cream);
+  border: 1px solid var(--tan);
+  border-radius: 8px;
+  font-size: 12px;
+}
+.rules-title {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+.rules li[data-rule]::before {
+  content: "○ ";
+}
+.rules li.met {
+  color: var(--green);
+  font-weight: 700;
+}
+.rules li[data-rule].met::before {
+  content: "✓ ";
+}
+
+/* Main button (also used by links that look like buttons) */
+.submit-btn {
+  padding: 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+.submit-btn:hover:not(:disabled) {
+  filter: brightness(1.2);
+}
+.submit-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.card a.submit-btn {
+  color: #fff;
+}
+
+/* Small links under the forms */
+.forgot {
+  justify-self: end;
+  font-size: 13px;
+}
+.switch {
+  border-top: 1px solid #ddd;
+  padding-top: 12px;
+  text-align: center;
+  font-size: 13px;
+}
+.back {
+  text-align: center;
+  font-size: 13px;
+}
+
+/* Centered message card: success screens, home and info pages */
+.done {
+  display: grid;
+  gap: 12px;
+  padding: 32px;
+  text-align: center;
+}
+
+/* Pop-up windows */
+dialog {
+  margin: auto;
+  width: min(360px, calc(100% - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: 12px;
+}
+dialog::backdrop {
+  background: #0008;
+}
+
+/* Stand-in CAPTCHA used in demo mode */
+.demo-captcha {
+  display: flex !important;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--tan);
+  border-radius: 8px;
+  background: var(--cream);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Small phones */
+@media (max-width: 540px) {
+  .card form {
+    padding: 24px 14px;
+  }
+  .rules {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Green confirmation message, same shape as the red error box */
+.form-success {
+  padding: 12px;
+  border: 1px solid #b7dfb1;
+  border-radius: 8px;
+  background: var(--mint);
+  color: var(--green);
+  font-size: 12px;
+}
+.form-success::before {
+  content: "✓ ";
+  font-weight: 700;
+}
+.form-success:empty {
+  display: none;
+}
+/* "Account not verified" pop-up */
+#unverified .submit-btn {
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* Locked for 5 minutes: black button, greyed-out "Register Account" */
+.submit-btn.locked:disabled {
+  background: #111;
+  opacity: 0.75;
+}
+.card a.register-link:not([href]) {
+  color: #999;
+  cursor: not-allowed;
+}
+
+/* Smartphones (up to 767px): less empty space, easier typing */
+@media (max-width: 767px) {
+  .auth-bg {
+    padding: 24px 12px;
+  }
+  .card-head {
+    padding: 16px;
+  }
+  .field input {
+    font-size: 16px; /* stops iPhones zooming in when typing */
+    padding-right: 46px;
+  }
+  .eye {
+    width: 36px;
+    height: 36px;
+  }
+  .submit-btn {
+    min-height: 46px;
+  }
+  .card .forgot,
+  .card .switch a,
+  .card .back a {
+    padding: 8px 0; /* bigger tap area */
+  }
+}
+
+/* Very narrow phones: shrink the CAPTCHA so it fits inside the card */
+@media (max-width: 374px) {
+  .card form {
+    grid-template-columns: minmax(0, 1fr); /* never wider than the card */
+  }
+  #captcha {
+    width: 304px;
+    transform: scale(0.85);
+    transform-origin: left top;
+    height: 68px;
+  }
+}

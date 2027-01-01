@@ -1,223 +1,79 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.querySelector("#login-form");
-  if (!form) return;
+const form = document.querySelector("#login-form"); // the form
+const { email, password } = form.elements; // its two boxes
+const button = form.querySelector(".submit-btn"); // Login button
+const popup = document.querySelector("#unverified"); // "not verified" message
+popup
+  .querySelector("button")
+  .addEventListener("click", () => location.assign("check-email.html"));
 
-  const apiUrl = new URL(
-    "../../Kitchenette_BackEnd/auth/login.php",
-    window.location.href,
+// explain why we are here after an automatic logout
+if (location.hash === "#timeout") {
+  showMessage(
+    form,
+    "Session ended\nYou were logged out after 30 minutes of inactivity.",
   );
-  const configUrl = new URL(
-    "../../Kitchenette_BackEnd/auth/registration_config.php",
-    window.location.href,
-  );
+}
 
-  const emailInput = form.elements.email;
-  const passwordInput = form.elements.password;
-  const submitButton = form.querySelector("#login-btn");
-  const formError = form.querySelector(".form-error");
-  const emailError = document.getElementById("email-error");
-  const passwordError = document.getElementById("password-error");
-  const captchaError = form.querySelector('[data-error="captcha"]');
+function lock(seconds) {
+  // after 3 wrong tries
+  localStorage.setItem("lockedUntil", Date.now() + seconds * 1000); // when the lock ends
+  showLock(form); // see form-helpers.js
+}
+showLock(form); // still locked after a refresh
 
-  let captchaWidgetId = null;
-  let captchaToken = "";
-
-  function showErrorMessage(message) {
-    formError.textContent = message;
+form.addEventListener("submit", async (event) => {
+  // Login clicked
+  event.preventDefault(); // no page reload
+  clearErrors(form); // start clean
+  const captchaToken = getCaptcha(); // CAPTCHA answer
+  let valid = true; // becomes false if anything is wrong
+  const fail = (input, message) => {
+    showFieldError(input, message);
+    valid = false;
+  }; // mark a box
+  if (!captchaToken) {
+    showBelow("captcha-error", "Please complete the CAPTCHA.");
+    valid = false;
+  } // CAPTCHA
+  if (!email.value.trim())
+    fail(email, "This field is required."); // empty
+  else if (!isEmail(email.value.trim()))
+    fail(email, "Enter a valid email address."); // format
+  if (!password.value) fail(password, "This field is required."); // password
+  if (!valid) return form.querySelector(".invalid input")?.focus(); // stop, go to first bad box
+  button.disabled = true; // stop double clicks
+  try {
+    const { ok, result } = await sendToServer("login.php", {
+      action: "submitLogin",
+      email: email.value.trim(),
+      password: password.value,
+      captchaToken,
+    }); // send
+    button.disabled = false; // allow again
+    if (ok) {
+      localStorage.setItem("lastActive", Date.now()); // signed in (see include.js)
+      return location.assign(result.redirectUrl || "../index.html"); // customer homepage
+    }
+    resetCaptcha(); // new CAPTCHA needed
+    if (result.lockSeconds) return lock(result.lockSeconds); // locked
+    if (result.unverified) {
+      // email not yet verified: say why first, the button goes to the code page
+      sessionStorage.setItem("registrationFlowToken", result.flowToken); // keep the token
+      popup.querySelector(".form-error").textContent =
+        "Account not verified\n" +
+        (result.message ||
+          "Verify your email to sign in. A 6-digit code was sent to you.");
+      return popup.showModal();
+    }
+    showMessage(
+      form,
+      "Invalid email or password\n" +
+        ((result.message !== "Invalid email or password." && result.message) ||
+          "Check your credentials and try again."),
+    );
+  } catch {
+    button.disabled = false; // allow retry
+    resetCaptcha(); // new CAPTCHA
+    showMessage(form, "Login is temporarily unavailable."); // server problem
   }
-
-  function showFieldError(name, message) {
-    if (name === "captcha") {
-      captchaError.textContent = message;
-      return;
-    }
-
-    const input = form.elements[name];
-    if (!input) return;
-    input.classList.add("is-invalid");
-    input.setAttribute("aria-invalid", "true");
-    const errorEl = document.getElementById(`${name}-error`);
-    if (errorEl) errorEl.textContent = message;
-  }
-
-  function clearErrors() {
-    formError.textContent = "";
-    emailError.textContent = "";
-    passwordError.textContent = "";
-    captchaError.textContent = "";
-    form.querySelectorAll(".is-invalid").forEach((input) => {
-      input.classList.remove("is-invalid");
-    });
-    form.querySelectorAll('[aria-invalid="true"]').forEach((input) => {
-      input.removeAttribute("aria-invalid");
-    });
-  }
-
-  function resetCaptcha() {
-    captchaToken = "";
-    if (window.grecaptcha && captchaWidgetId !== null) {
-      window.grecaptcha.reset(captchaWidgetId);
-    }
-  }
-
-  function validateLogin() {
-    const values = {
-      email: emailInput.value.trim(),
-      password: passwordInput.value,
-    };
-    const errors = {};
-
-    if (!values.email) {
-      errors.email = "Email address is required.";
-    } else if (
-      values.email.length > 254 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)
-    ) {
-      errors.email = "Enter a valid email address.";
-    }
-
-    if (!values.password) {
-      errors.password = "Password is required.";
-    }
-
-    if (!captchaToken) {
-      errors.captcha = "Please complete the CAPTCHA.";
-    }
-
-    return { values, errors };
-  }
-
-  async function submitLogin(values) {
-    submitButton.disabled = true;
-    submitButton.textContent = "Logging in…";
-
-    try {
-      const response = await fetch(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "submitLogin",
-          ...values,
-          captchaToken,
-        }),
-      });
-      const result = await response.json();
-
-      if (!response.ok) {
-        if (result.errors) {
-          Object.entries(result.errors).forEach(([name, message]) =>
-            showFieldError(name, message),
-          );
-        }
-        resetCaptcha();
-        showErrorMessage(result.message || "Login could not be completed.");
-        return;
-      }
-
-      if (result.redirectUrl) {
-        location.assign(result.redirectUrl);
-      } else {
-        location.assign("dashboard.html");
-      }
-    } catch (error) {
-      resetCaptcha();
-      showErrorMessage(
-        "Login is temporarily unavailable. Please try again later.",
-      );
-    } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = "Login";
-    }
-  }
-
-  async function initializeCaptcha() {
-    try {
-      const response = await fetch(configUrl, {
-        headers: { Accept: "application/json" },
-      });
-      if (!response.ok) {
-        throw new Error("CAPTCHA configuration is unavailable.");
-      }
-
-      const { captchaSiteKey } = await response.json();
-      if (!captchaSiteKey) {
-        throw new Error("CAPTCHA configuration is unavailable.");
-      }
-
-      window.onLoginCaptchaLoaded = () => {
-        captchaWidgetId = window.grecaptcha.render("captcha-widget", {
-          sitekey: captchaSiteKey,
-          callback: (token) => {
-            captchaToken = token;
-            captchaError.textContent = "";
-          },
-          "expired-callback": () => {
-            captchaToken = "";
-          },
-          "error-callback": () => {
-            captchaToken = "";
-            captchaError.textContent =
-              "CAPTCHA could not load. Refresh the page and try again.";
-          },
-        });
-      };
-
-      const script = document.createElement("script");
-      script.src =
-        "https://www.google.com/recaptcha/api.js?render=explicit&onload=onLoginCaptchaLoaded";
-      script.async = true;
-      script.defer = true;
-      script.onerror = () => {
-        captchaError.textContent =
-          "CAPTCHA could not load. Refresh the page and try again.";
-      };
-      document.head.append(script);
-    } catch (error) {
-      captchaError.textContent =
-        "CAPTCHA is temporarily unavailable. Please try again later.";
-    }
-  }
-
-  form.querySelectorAll(".eye").forEach((button) => {
-    button.addEventListener("click", () => {
-      const input = button.closest(".input-group")?.querySelector("input");
-      if (!input) return;
-      const show = input.type === "password";
-      input.type = show ? "text" : "password";
-      button.setAttribute("aria-pressed", String(show));
-      button.setAttribute(
-        "aria-label",
-        show ? "Hide password" : "Show password",
-      );
-    });
-  });
-
-  emailInput.addEventListener("input", () => {
-    emailError.textContent = "";
-    emailInput.classList.remove("is-invalid");
-    formError.textContent = "";
-  });
-
-  passwordInput.addEventListener("input", () => {
-    passwordError.textContent = "";
-    passwordInput.classList.remove("is-invalid");
-    formError.textContent = "";
-  });
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    clearErrors();
-    const { values, errors } = validateLogin();
-    if (Object.keys(errors).length) {
-      Object.entries(errors).forEach(([name, message]) =>
-        showFieldError(name, message),
-      );
-      const firstInvalid = form.querySelector('[aria-invalid="true"]');
-      firstInvalid?.focus();
-      return;
-    }
-    submitLogin(values);
-  });
-
-  initializeCaptcha();
 });
