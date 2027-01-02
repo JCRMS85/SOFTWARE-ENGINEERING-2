@@ -17,7 +17,7 @@ fields.password.addEventListener("input", () => {
 });
 
 // Validate the form and send the registration request to PHP.
-form.addEventListener("submit", async (event) => {
+async function submitRegistration(event) {
   // Stop the browser from sending the form as a page navigation.
   event.preventDefault();
   clearErrors(form);
@@ -111,13 +111,14 @@ form.addEventListener("submit", async (event) => {
     });
 
     // Display the server message for validation, CAPTCHA, or request errors.
-    showMessage(form, result.message || "Registration could not be completed.");
+    showErrorMessage(form, result.message || "Registration could not be completed.");
   } catch (error) {
     // Display a clear message when the PHP server cannot be reached or read.
-    showMessage(form, error.message || "Registration is temporarily unavailable.");
+    showErrorMessage(form, error.message || "Registration is temporarily unavailable.");
   } finally {
     // Allow another attempt and require a fresh CAPTCHA token.
     button.disabled = false;
     resetCaptcha();
   }
-});
+}
+form.addEventListener("submit", submitRegistration);

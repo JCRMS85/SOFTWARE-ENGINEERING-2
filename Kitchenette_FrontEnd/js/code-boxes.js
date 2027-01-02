@@ -59,7 +59,7 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
 
   // Require the server-issued flow token and the email saved by the previous page.
   if (!sessionStorage.getItem(tokenKey) || !sessionStorage.getItem(emailKey)) {
-    showMessage(form, "Your verification session has ended. Return to Login and start again.");
+    showErrorMessage(form, "Your verification session has ended. Return to Login and start again.");
     submit.disabled = true;
     resend.disabled = true;
     return;
@@ -82,14 +82,14 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
       }
 
       if (!ok) {
-        showMessage(form, result.message || "Incorrect or expired OTP. Please try again.");
+        showErrorMessage(form, result.message || "Incorrect or expired OTP. Please try again.");
         return false;
       }
 
       return true;
     } catch (error) {
       // Show a connection error rather than treating the OTP as verified.
-      showMessage(form, error.message || "Verification is temporarily unavailable.");
+      showErrorMessage(form, error.message || "Verification is temporarily unavailable.");
       return false;
     }
   }
@@ -103,7 +103,7 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
     // Require exactly six digits before sending the request.
     const otp = getCode();
     if (!/^\d{6}$/.test(otp)) {
-      showMessage(form, "Enter the 6-digit code.");
+      showErrorMessage(form, "Enter the 6-digit code.");
       return;
     }
 
@@ -124,7 +124,7 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
   });
 
   // Ask PHP to enforce the resend cooldown and hourly request limit.
-  resend.addEventListener("click", async () => {
+  async function clickResendOtp() {
     resend.disabled = true;
     clearErrors(form);
 
@@ -134,7 +134,7 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
       // Start a new 60-second wait.
       sessionStorage.setItem(cooldownKey, Date.now() + 60000);
       // Show a generic success message without displaying the code or account status.
-      showSuccess(form, "A new OTP has been sent to your email.");
+      showSuccessMessage(form, "A new OTP has been sent to your email.");
       boxes.forEach((box) => {
         box.value = "";
       });
@@ -142,7 +142,8 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
 
     // Re-enable the button; PHP remains responsible for all resend limits.
     startCooldown(cooldownKey);
-  });
+  }
+  resend.addEventListener("click", clickResendOtp);
 
   // A code was just sent, so start the wait when the page opens.
   if (!sessionStorage.getItem(cooldownKey)) {

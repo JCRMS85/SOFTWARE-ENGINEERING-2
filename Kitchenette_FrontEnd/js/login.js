@@ -19,7 +19,7 @@ document.querySelector("#go-verify").addEventListener("click", () => {
 let lockTimer;
 
 // Show the time left while the account is locked.
-function startLockCountdown(seconds) {
+function showLockoutState(seconds) {
   const end = Date.now() + seconds * 1000;
   clearInterval(lockTimer);
   lockTimer = setInterval(showTimeLeft, 1000);
@@ -33,7 +33,7 @@ function startLockCountdown(seconds) {
     button.disabled = true;
     const minutes = String(Math.floor(left / 60)).padStart(2, "0");
     const secs = String(left % 60).padStart(2, "0");
-    showMessage(form, `Login temporarily locked\nToo many failed attempts. Try again in ${minutes}:${secs}.`);
+    showErrorMessage(form, `Login temporarily locked\nToo many failed attempts. Try again in ${minutes}:${secs}.`);
   }
 
   showTimeLeft();
@@ -42,7 +42,7 @@ function startLockCountdown(seconds) {
 function stopLockCountdown() {
   clearInterval(lockTimer);
   button.disabled = false;
-  showMessage(form, "");
+  showErrorMessage(form, "");
 }
 
 // Another email may not be locked, so let the server check it.
@@ -50,7 +50,7 @@ email.addEventListener("input", () => {
   if (button.disabled) stopLockCountdown();
 });
 
-form.addEventListener("submit", async (event) => {
+async function submitLogin(event) {
   // Stop the browser from navigating away before the request completes.
   event.preventDefault();
   clearErrors(form);
@@ -117,7 +117,7 @@ form.addEventListener("submit", async (event) => {
 
     // Show server-enforced account or IP lockout information without a browser timer.
     if (result.lockSeconds) {
-      startLockCountdown(result.lockSeconds);
+      showLockoutState(result.lockSeconds);
       return;
     }
 
@@ -133,10 +133,10 @@ form.addEventListener("submit", async (event) => {
     }
 
     // Keep failed credentials indistinguishable, as required by the SDD.
-    showMessage(form, result.message || "Invalid email or password.");
+    showErrorMessage(form, result.message || "Invalid email or password.");
   } catch (error) {
     // Show the connection or server response problem without pretending login worked.
-    showMessage(form, error.message || "Login is temporarily unavailable.");
+    showErrorMessage(form, error.message || "Login is temporarily unavailable.");
   } finally {
     // Allow another login attempt and refresh the one-use CAPTCHA token.
     // Keep the button off while a lock countdown is running.
@@ -144,9 +144,10 @@ form.addEventListener("submit", async (event) => {
     button.disabled = locked;
     resetCaptcha();
   }
-});
+}
+form.addEventListener("submit", submitLogin);
 
 // Explain why the customer is back on this page after 30 idle minutes.
 if (new URLSearchParams(location.search).has("timeout")) {
-  showMessage(form, "You were logged out\nYou were inactive for 30 minutes. Please log in again.");
+  showErrorMessage(form, "You were logged out\nYou were inactive for 30 minutes. Please log in again.");
 }
