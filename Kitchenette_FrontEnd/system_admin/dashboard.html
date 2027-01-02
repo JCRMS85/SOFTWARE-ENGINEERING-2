@@ -1,27 +1,24 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>System Admin Dashboard | Kuya Jay's Kitchenette</title>
-  <link rel="stylesheet" href="../css/style.css" />
-  <link rel="stylesheet" href="../css/form.css" />
-  <link rel="stylesheet" href="../css/login.css" />
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
 </head>
-<body>
-  <!-- Placeholder: dashboard content is a separate task -->
-  <main class="auth-bg login-bg">
-    <section class="card">
-      <form>
-        <h2>System Admin Dashboard</h2>
-        <p class="form-error" role="alert"></p>
-        <button type="button" class="submit-btn" id="logout">Logout</button>
-      </form>
-    </section>
+<body data-page="dashboard">
+  <main>
+    <header class="page-head"><div><h1>System Admin Dashboard</h1><p>Summary of technical support messages, user accounts, and recent system activity logs.</p></div></header>
+    <div id="content"></div>
   </main>
   <script src="../js/api.js"></script>
   <script src="../js/include.js"></script>
+  <script src="../js/form-helpers.js"></script>
   <script src="../js/management-common.js"></script>
+  <script src="../js/admin-api.js"></script>
+  <script src="../js/admin-layout.js"></script>
   <script src="../js/management-session.js"></script>
+  <script src="../js/admin-dashboard.js"></script>
 </body>
 </html>

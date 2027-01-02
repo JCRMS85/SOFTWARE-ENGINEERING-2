@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Accounts | Kuya Jay's Kitchenette</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body data-page="accounts">
+  <main>
+    <header class="page-head"><div><h1>Manage Accounts</h1><p>View, edit, add, and remove owner, staff, and customer accounts.</p></div><button id="create" class="primary">+ Create Account</button></header>
+    <section class="panel"><div class="toolbar"><input id="search" type="search" placeholder="Search by name, email or ID" aria-label="Search by name, email or ID"><select id="role" aria-label="Role"><option value="">All Roles</option><option value="System Admin">System Admin</option><option value="Owner">Owner</option><option value="Event Organizer">Event Organizer</option><option value="Customer">Customer</option></select></div><div id="list"></div></section>
+  </main>
+  <script src="../js/api.js"></script>
+  <script src="../js/include.js"></script>
+  <script src="../js/form-helpers.js"></script>
+  <script src="../js/management-common.js"></script>
+  <script src="../js/admin-api.js"></script>
+  <script src="../js/admin-layout.js"></script>
+  <script src="../js/management-session.js"></script>
+  <script src="../js/admin-accounts.js"></script>
+</body>
+</html>
