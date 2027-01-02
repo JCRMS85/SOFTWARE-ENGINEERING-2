@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Logs | Kuya Jay's Kitchenette</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body data-page="logs">
+  <main>
+    <header class="page-head"><div><h1>Manage Logs</h1><p>Monitor account activity and review system errors.</p></div></header>
+    <div class="tabs"><button data-type="activity logs">Activity Logs</button><button data-type="error logs">System Error Logs</button></div><section class="panel"><div class="toolbar"><input id="search" type="search" placeholder="Search logs" aria-label="Search logs"><select id="time" aria-label="Time"><option value="">All time</option><option value="24">Past 24 hours</option><option value="168">Past 7 days</option><option value="720">Past 30 days</option></select><select id="role" aria-label="Role"><option value="">All Roles</option><option value="System Admin">System Admin</option><option value="Owner">Owner</option><option value="Event Organizer">Event Organizer</option></select><button id="export">Export Logs</button></div><div id="list"></div></section>
+  </main>
+  <script src="../js/api.js"></script>
+  <script src="../js/include.js"></script>
+  <script src="../js/form-helpers.js"></script>
+  <script src="../js/management-common.js"></script>
+  <script src="../js/admin-api.js"></script>
+  <script src="../js/admin-layout.js"></script>
+  <script src="../js/management-session.js"></script>
+  <script src="../js/admin-logs.js"></script>
+</body>
+</html>

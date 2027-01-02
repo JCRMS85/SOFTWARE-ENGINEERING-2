@@ -344,3 +344,30 @@ Proposed contract used by the front end, all on `login.php` (POST):
 
 `redirectUrl` examples: `../owner/dashboard.html`, `../event_organizer/dashboard.html`, `../system_admin/dashboard.html`.
 PHP must enforce roles, sessions (15 minutes), trusted-device cookies and activity logs.
+
+## System Admin pages
+
+Endpoint: `Kitchenette_BackEnd/auth/admin.php`. Every request is a JSON `POST`: `{ "action": "...", ...fields, "csrfToken": "..." }`.
+
+Success must include `"success": true`. Failure: non-2xx status or `"success": false`, with `message`. Dates are ISO 8601 with offset (`2027-01-02T14:00:00+08:00`). Roles: `System Admin`, `Owner`, `Event Organizer`, `Customer`.
+
+| Action | Request fields | Reply besides `success` |
+|---|---|---|
+| `getAccounts` | none | `accounts: [{user_id, first_name, last_name, email, contact_number, role_name, last_active}]` |
+| `sendOtpEmail` | `email`, `purpose: "ACCOUNT_CREATION"` | `flowToken`, or `errors: {email}` |
+| `submitOtp` | `email`, `otp`, `flowToken` | or `errors: {otp}` (wrong or expired) |
+| `saveAccount` | `account: {role_name, first_name, last_name, email, contact_number, password}`, `flowToken` | |
+| `confirmEditAccount` | `user_id`, `changes: {first_name, last_name, contact_number}` | |
+| `confirmAccountDeletion` | `user_id` | |
+| `getLogs` | none | `activity: [{log_id, user_id, first_name, last_name, role_name, activity, logged_at}]`, `errors: [{log_id, error_type, error_message, logged_at}]` |
+| `getTechContactMessages` | none | `messages: [{message_id, sender_name, sender_email, subject, message, date_sent, status, reply_message, replied_by, date_replied}]`; `status` is `Awaiting Reply` or `Replied` |
+| `confirmSendReply` | `message_id`, `reply_message` | on email failure: `success: false, emailFailed: true` |
+| `viewProfile` | none | `profile: {first_name, last_name, email, contact_number}` |
+| `confirmSaveChanges` | `changes: {first_name, last_name, contact_number}` | |
+| `confirmPasswordChange` | `current_password`, `new_password`, `confirm_password` | or `errors: {current_password}` / `{new_password}` |
+| `getNotifications` | none | `notifications: [{id, title, description, created_at, page, read, alert}]`; `page` like `messages.html?id=5` |
+| `markNotificationRead` | `id` (`null` = mark all) | |
+
+Also required: `csrf_token.php` returns `{csrfToken}`; `session_status.php` returns `{authenticated, role}`; `logout.php` ends the session.
+
+PHP must enforce: System Admin session on every action, CSRF, all validation and password rules, hashing, OTP expiry and attempt limits (tie `flowToken` to the verified email before `saveAccount`), deletion rules, removing only personal data for customers, sending email, ending sessions after a password change, and activity logs. Log search, filters and CSV export run in the browser on the returned rows.
