@@ -98,6 +98,7 @@ form.addEventListener("submit", async (event) => {
       // Keep the server-issued token and email for the verification page.
       sessionStorage.setItem("registrationFlowToken", result.flowToken);
       sessionStorage.setItem("registrationEmail", data.email);
+      sessionStorage.removeItem("cooldown_registrationFlowToken");
       location.assign("check-email.html");
       return;
     }

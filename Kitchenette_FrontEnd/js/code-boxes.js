@@ -39,6 +39,21 @@ boxes.forEach((box, index) => {
 });
 
 // Connect the registration and password-reset OTP pages to their PHP actions.
+// Make the user wait before asking for another code.
+function startCooldown(key) {
+  const timer = setInterval(showTimeLeft, 1000);
+
+  function showTimeLeft() {
+    // The saved end time keeps the wait going after a page refresh.
+    const left = Math.ceil((sessionStorage.getItem(key) - Date.now()) / 1000);
+    resend.disabled = left > 0;
+    resend.textContent = left > 0 ? `Resend OTP in ${left}s` : "Resend OTP";
+    if (left <= 0) clearInterval(timer);
+  }
+
+  showTimeLeft();
+}
+
 function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
   const submit = form.querySelector(".submit-btn");
 
@@ -51,6 +66,8 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
   }
 
   // Send OTP verification or resend requests to the correct PHP endpoint.
+  const cooldownKey = "cooldown_" + tokenKey;
+
   async function call(data) {
     try {
       const { ok, result } = await KitchenetteAuth.post(file, {
@@ -58,6 +75,11 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
         email: sessionStorage.getItem(emailKey),
         flowToken: sessionStorage.getItem(tokenKey),
       });
+
+      // PHP sends a new token after a resend, so save it for the next check.
+      if (ok && result.flowToken) {
+        sessionStorage.setItem(tokenKey, result.flowToken);
+      }
 
       if (!ok) {
         showMessage(form, result.message || "The code could not be verified.");
@@ -109,6 +131,8 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
     const sent = await call({ action: "clickResendOtp" });
 
     if (sent) {
+      // Start a new 60-second wait.
+      sessionStorage.setItem(cooldownKey, Date.now() + 60000);
       // Show a generic success message without displaying the code or account status.
       showSuccess(form, "A new code was requested. Check your email.");
       boxes.forEach((box) => {
@@ -117,8 +141,13 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
     }
 
     // Re-enable the button; PHP remains responsible for all resend limits.
-    resend.disabled = false;
+    startCooldown(cooldownKey);
   });
 
+  // A code was just sent, so start the wait when the page opens.
+  if (!sessionStorage.getItem(cooldownKey)) {
+    sessionStorage.setItem(cooldownKey, Date.now() + 60000);
+  }
+  startCooldown(cooldownKey);
   boxes[0].focus();
 }

@@ -16,6 +16,38 @@ document.querySelector("#go-verify").addEventListener("click", () => {
 });
 
 // Validate the login form and send it to the PHP server.
+let lockTimer;
+
+// Show the time left while the account is locked.
+function startLockCountdown(seconds) {
+  const end = Date.now() + seconds * 1000;
+  clearInterval(lockTimer);
+  lockTimer = setInterval(showTimeLeft, 1000);
+
+  function showTimeLeft() {
+    const left = Math.ceil((end - Date.now()) / 1000);
+    if (left <= 0) {
+      stopLockCountdown();
+      return;
+    }
+    button.disabled = true;
+    showMessage(form, `Account or IP temporarily locked. Try again in ${left} seconds.`);
+  }
+
+  showTimeLeft();
+}
+
+function stopLockCountdown() {
+  clearInterval(lockTimer);
+  button.disabled = false;
+  showMessage(form, "");
+}
+
+// Another email may not be locked, so let the server check it.
+email.addEventListener("input", () => {
+  if (button.disabled) stopLockCountdown();
+});
+
 form.addEventListener("submit", async (event) => {
   // Stop the browser from navigating away before the request completes.
   event.preventDefault();
@@ -82,10 +114,7 @@ form.addEventListener("submit", async (event) => {
 
     // Show server-enforced account or IP lockout information without a browser timer.
     if (result.lockSeconds) {
-      showMessage(
-        form,
-        `Account or IP temporarily locked. Try again in ${result.lockSeconds} seconds.`,
-      );
+      startLockCountdown(result.lockSeconds);
       return;
     }
 
@@ -93,6 +122,7 @@ form.addEventListener("submit", async (event) => {
     if (result.unverified && result.flowToken) {
       sessionStorage.setItem("registrationFlowToken", result.flowToken);
       sessionStorage.setItem("registrationEmail", address);
+      sessionStorage.removeItem("cooldown_registrationFlowToken");
       popup.querySelector(".form-error").textContent =
         result.message || "Your email is not verified. Verify it before logging in.";
       popup.showModal();
@@ -100,13 +130,15 @@ form.addEventListener("submit", async (event) => {
     }
 
     // Keep failed credentials indistinguishable, as required by the SDD.
-    showMessage(form, "Invalid email or password.");
+    showMessage(form, result.message || "Invalid email or password.");
   } catch (error) {
     // Show the connection or server response problem without pretending login worked.
     showMessage(form, error.message || "Login is temporarily unavailable.");
   } finally {
     // Allow another login attempt and refresh the one-use CAPTCHA token.
-    button.disabled = false;
+    // Keep the button off while a lock countdown is running.
+    const locked = form.querySelector(".form-error").textContent.startsWith("Account or IP");
+    button.disabled = locked;
     resetCaptcha();
   }
 });

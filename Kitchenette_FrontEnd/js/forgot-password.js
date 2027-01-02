@@ -46,6 +46,7 @@ form.addEventListener("submit", async (event) => {
       // Keep the server-issued reset token and email for OTP verification.
       sessionStorage.setItem("resetToken", result.flowToken);
       sessionStorage.setItem("resetEmail", address);
+      sessionStorage.removeItem("cooldown_resetToken");
       location.assign("reset-code.html");
       return;
     }
