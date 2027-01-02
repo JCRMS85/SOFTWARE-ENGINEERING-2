@@ -5,7 +5,7 @@ const IDLE_KEY = "customerLastActive";
 
 // Remove temporary verification and password-reset details from this tab.
 function clearTemporaryData() {
-  ["registrationFlowToken", "registrationEmail", "resetToken", "resetEmail"].forEach(
+  ["loginFlowToken", "loginEmail", "registrationFlowToken", "registrationEmail", "resetToken", "resetEmail"].forEach(
     (key) => sessionStorage.removeItem(key),
   );
   localStorage.removeItem(IDLE_KEY);
@@ -18,7 +18,7 @@ async function requestLogout() {
 }
 
 // Watch for inactivity and log the customer out when the limit is reached.
-function startIdleTimer(base) {
+function startIdleTimer(base, limit = IDLE_LIMIT, loginPage = "auth/login_customer.html") {
   let ended = false;
 
   async function checkIdle() {
@@ -27,10 +27,10 @@ function startIdleTimer(base) {
     if (!last) {
       // Another tab already logged out, so this tab goes to Login too.
       ended = true;
-      location.assign(base + "auth/login_customer.html");
+      location.assign(base + loginPage);
       return;
     }
-    if (Date.now() - last < IDLE_LIMIT) return;
+    if (Date.now() - last < limit) return;
 
     ended = true;
     try {
@@ -39,7 +39,7 @@ function startIdleTimer(base) {
       // PHP also expires the session by itself, so still leave this page.
     }
     clearTemporaryData();
-    location.assign(base + "auth/login_customer.html?timeout=1");
+    location.assign(base + loginPage + "?timeout=1");
   }
 
   // Any click, key, touch or scroll counts as activity.
@@ -90,8 +90,8 @@ async function updateAccountLink(header, base) {
       try {
         await requestLogout();
         clearTemporaryData();
-        // Return to customer login only after PHP confirms logout.
-        location.assign(base + "auth/login_customer.html");
+        // Return to the matching login only after PHP confirms logout.
+        location.assign(base + (isCustomer ? "auth/login_customer.html" : "auth/kitchen_&_management_portal.html"));
       } catch (error) {
         // Keep the page open and allow another try.
         button.disabled = false;
@@ -106,7 +106,9 @@ async function updateAccountLink(header, base) {
       item.hidden = true;
     });
 
+    // Management roles time out after 15 minutes, customers after 30.
     if (isCustomer) startIdleTimer(base);
+    else startIdleTimer(base, 15 * 60 * 1000, "auth/kitchen_&_management_portal.html");
   } catch {
     // Keep the public Login link when the session service is not available.
   }

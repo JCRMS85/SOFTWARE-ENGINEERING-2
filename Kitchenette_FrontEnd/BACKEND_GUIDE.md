@@ -207,7 +207,7 @@ Data sent: `action: "submitLogin"`, `email`, `password`, `captchaToken`, and `cs
 
 - For a locked account or IP, return `success: false`, a safe `message`, and integer `lockSeconds` (remaining seconds). The browser only displays the server's result; it does not create or count lockouts.
 
-This front end is the **Customer** login. The SDD specifies a separate login page and an additional OTP/trusted-device flow for the Owner, Event Organizer, and System Admin. Those administrative login screens are not implemented in this customer-authentication task.
+This front end is the **Customer** login. The SDD specifies a separate login page and an additional OTP/trusted-device flow for the Owner, Event Organizer, and System Admin. The management screens are described below.
 
 ### `password_reset.php` (POST)
 
@@ -333,3 +333,14 @@ The current front end keeps the starter project's local check for an 11-digit nu
 - [ ] Verify registration, duplicate email, wrong/expired OTP, OTP resend limits, login, unverified login, account lockout, forgot password, reset password, and logout.
 - [ ] Confirm Logout works from `index.html`, all public pages, and all authentication pages after a valid PHP session is present.
 - [ ] Test the 30-minute Customer idle timeout, HTTPS, session cookie flags, CSRF rejection, and server-side input validation.
+
+## Management login (System Admin, Owner, Event Organizer)
+
+Proposed contract used by the front end, all on `login.php` (POST):
+
+- `submitLogin` with `portal: "management"`, `email`, `password`, `captchaToken`. Reply with `otpRequired: true` and `flowToken`, or `redirectUrl` for a trusted device, or `lockSeconds`, or a failure `message`.
+- `verifyLoginOtp` with `email`, `flowToken`, `otp`, `trustDevice`. Reply with `redirectUrl`. After 5 wrong codes reply `success: false`, `restartLogin: true`.
+- `clickResendOtp` with `email`, `flowToken`. Reply with a new `flowToken`.
+
+`redirectUrl` examples: `../owner/dashboard.html`, `../event_organizer/dashboard.html`, `../system_admin/dashboard.html`.
+PHP must enforce roles, sessions (15 minutes), trusted-device cookies and activity logs.

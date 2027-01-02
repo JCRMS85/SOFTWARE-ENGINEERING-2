@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Management Login | Kuya Jay's Kitchenette</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/form.css" />
+  <link rel="stylesheet" href="../css/login.css" />
+</head>
+<body>
+  <main class="auth-bg login-bg">
+    <section class="card">
+      <div class="card-head">
+        <img src="../images/kitchenette_logo.jpg" alt="Logo" />
+        <div><h1>Kuya Jay's Kitchenette</h1><p>Management Login</p></div>
+      </div>
+      <!-- submitLogin() validates this form before sending it -->
+      <form id="login-form" novalidate>
+        <div><h2>Sign in to your account</h2><p class="hint">Enter your credentials to continue.</p></div>
+        <p class="form-error" role="alert"></p>
+        <label>Email Address *
+          <span class="field mail"><input name="email" type="email" autocomplete="email" placeholder="Enter your email address" maxlength="254" /></span>
+          <small></small>
+        </label>
+        <label>Password *
+          <span class="field lock"><input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" maxlength="64" /><button type="button" class="eye" aria-label="Show password"></button></span>
+          <small></small>
+        </label>
+        <a class="forgot" href="forgot-password.html?portal=management">Forgot Password?</a>
+        <!-- Same reCAPTCHA as Customer Login, rendered by captcha.js -->
+        <div id="captcha"></div>
+        <small id="captcha-error" class="below"></small>
+        <button type="submit" class="submit-btn">Login</button>
+        <p class="switch">For Kuya Jay's Kitchenette System Admin, Owner, and Event Organizer only.</p>
+      </form>
+    </section>
+  </main>
+  <script src="../js/api.js"></script>
+  <script src="../js/form-helpers.js"></script>
+  <script src="../js/captcha.js"></script>
+  <script src="../js/lockout.js"></script>
+  <script src="../js/management-common.js"></script>
+  <script src="../js/management-login.js"></script>
+</body>
+</html>
