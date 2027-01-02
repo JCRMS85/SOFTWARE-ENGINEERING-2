@@ -1,79 +1,112 @@
-const form = document.querySelector("#login-form"); // the form
-const { email, password } = form.elements; // its two boxes
-const button = form.querySelector(".submit-btn"); // Login button
-const popup = document.querySelector("#unverified"); // "not verified" message
-popup
-  .querySelector("button")
-  .addEventListener("click", () => location.assign("check-email.html"));
+const form = document.querySelector("#login-form");
+const { email, password } = form.elements;
+const button = form.querySelector(".submit-btn");
+const popup = document.querySelector("#unverified");
 
-// explain why we are here after an automatic logout
-if (location.hash === "#timeout") {
-  showMessage(
-    form,
-    "Session ended\nYou were logged out after 30 minutes of inactivity.",
-  );
-}
+// Close the unverified-account message without leaving the login page.
+document.querySelector("#close-unverified").addEventListener("click", () => {
+  popup.close();
+});
 
-function lock(seconds) {
-  // after 3 wrong tries
-  localStorage.setItem("lockedUntil", Date.now() + seconds * 1000); // when the lock ends
-  showLock(form); // see form-helpers.js
-}
-showLock(form); // still locked after a refresh
+// Continue to email verification when PHP has issued a registration flow token.
+document.querySelector("#go-verify").addEventListener("click", () => {
+  if (sessionStorage.getItem("registrationFlowToken")) {
+    location.assign("check-email.html");
+  }
+});
 
+// Validate the login form and send it to the PHP server.
 form.addEventListener("submit", async (event) => {
-  // Login clicked
-  event.preventDefault(); // no page reload
-  clearErrors(form); // start clean
-  const captchaToken = getCaptcha(); // CAPTCHA answer
-  let valid = true; // becomes false if anything is wrong
-  const fail = (input, message) => {
-    showFieldError(input, message);
+  // Stop the browser from navigating away before the request completes.
+  event.preventDefault();
+  clearErrors(form);
+
+  // Read the CAPTCHA response for server-side verification.
+  const captchaToken = getCaptcha();
+  const address = email.value.trim();
+  let valid = true;
+
+  // Check the required email and its format.
+  if (!address) {
+    showFieldError(email, "This field is required.");
     valid = false;
-  }; // mark a box
+  } else if (!isEmail(address)) {
+    showFieldError(email, "Enter a valid email address.");
+    valid = false;
+  }
+
+  // Check that the password field is not empty.
+  if (!password.value) {
+    showFieldError(password, "This field is required.");
+    valid = false;
+  }
+
+  // Require CAPTCHA before sending the login request.
   if (!captchaToken) {
     showBelow("captcha-error", "Please complete the CAPTCHA.");
     valid = false;
-  } // CAPTCHA
-  if (!email.value.trim())
-    fail(email, "This field is required."); // empty
-  else if (!isEmail(email.value.trim()))
-    fail(email, "Enter a valid email address."); // format
-  if (!password.value) fail(password, "This field is required."); // password
-  if (!valid) return form.querySelector(".invalid input")?.focus(); // stop, go to first bad box
-  button.disabled = true; // stop double clicks
+  }
+
+  // Stop when the form is invalid and focus the first problem field.
+  if (!valid) {
+    form.querySelector(".invalid input")?.focus();
+    return;
+  }
+
+  // Prevent another login request while PHP checks the credentials.
+  button.disabled = true;
+
   try {
-    const { ok, result } = await sendToServer("login.php", {
+    // Send credentials and CAPTCHA token to the customer login endpoint.
+    const { ok, result } = await KitchenetteAuth.post("login.php", {
       action: "submitLogin",
-      email: email.value.trim(),
+      email: address,
       password: password.value,
       captchaToken,
-    }); // send
-    button.disabled = false; // allow again
+    });
+
     if (ok) {
-      localStorage.setItem("lastActive", Date.now()); // signed in (see include.js)
-      return location.assign(result.redirectUrl || "../index.html"); // customer homepage
+      // Use only a same-site redirect supplied by the backend.
+      const nextPage = new URL(result.redirectUrl || "../index.html", location.href);
+      const safePage = nextPage.origin === location.origin ? nextPage.href : "../index.html";
+      location.assign(safePage);
+      return;
     }
-    resetCaptcha(); // new CAPTCHA needed
-    if (result.lockSeconds) return lock(result.lockSeconds); // locked
-    if (result.unverified) {
-      // email not yet verified: say why first, the button goes to the code page
-      sessionStorage.setItem("registrationFlowToken", result.flowToken); // keep the token
+
+    // Show CAPTCHA or field validation errors returned by PHP.
+    Object.entries(result.errors || {}).forEach(([name, message]) => {
+      if (name === "captcha") showBelow("captcha-error", message);
+      else if (name === "email") showFieldError(email, message);
+      else if (name === "password") showFieldError(password, message);
+    });
+
+    // Show server-enforced account or IP lockout information without a browser timer.
+    if (result.lockSeconds) {
+      showMessage(
+        form,
+        `Account or IP temporarily locked. Try again in ${result.lockSeconds} seconds.`,
+      );
+      return;
+    }
+
+    // Save the flow token so an unverified Customer can verify the same email.
+    if (result.unverified && result.flowToken) {
+      sessionStorage.setItem("registrationFlowToken", result.flowToken);
+      sessionStorage.setItem("registrationEmail", address);
       popup.querySelector(".form-error").textContent =
-        "Account not verified\n" +
-        (result.message ||
-          "Verify your email to sign in. A 6-digit code was sent to you.");
-      return popup.showModal();
+        result.message || "Your email is not verified. Verify it before logging in.";
+      popup.showModal();
+      return;
     }
-    showMessage(
-      form,
-      "Invalid email or password\n" +
-        ((result.message !== "Invalid email or password." && result.message) ||
-          "Check your credentials and try again."),
-    );
-  } catch {
-    button.disabled = false; // allow retry
-    resetCaptcha(); // new CAPTCHA
-    showMessage(form, "Login is temporarily unavailable."); // server problem
+
+    // Keep failed credentials indistinguishable, as required by the SDD.
+    showMessage(form, "Invalid email or password.");
+  } catch (error) {
+    // Show the connection or server response problem without pretending login worked.
+    showMessage(form, error.message || "Login is temporarily unavailable.");
+  } finally {
+    // Allow another login attempt and refresh the one-use CAPTCHA token.
+    button.disabled = false;
+    resetCaptcha();
   }
 });

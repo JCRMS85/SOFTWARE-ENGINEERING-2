@@ -179,7 +179,7 @@ small:empty,
   display: none;
 }
 
-/* Password checklist (register and reset password) */
+/* Password checklist used by registration and reset password. */
 .rules {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -204,6 +204,66 @@ small:empty,
 }
 .rules li[data-rule].met::before {
   content: "✓ ";
+}
+
+/* Registration uses a separate inner grid so no extra row can shift the rules. */
+.rules-registration {
+  grid-template-columns: minmax(0, 1fr);
+}
+.rules-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  list-style: none;
+}
+
+/* Keep the strength indicator on its own full-width row. */
+.strength-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.strength-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e4e0d7;
+}
+.strength-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 160ms ease, background-color 160ms ease;
+  background: #9b3028;
+}
+.strength-row[data-strength="weak"] .strength-fill {
+  background: #b3261e;
+}
+.strength-row[data-strength="medium"] .strength-fill {
+  background: #b7791f;
+}
+.strength-row[data-strength="strong"] .strength-fill {
+  background: #216b35;
+}
+.strength-label {
+  color: #625b50;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+}
+.strength-row[data-strength="weak"] .strength-label {
+  color: #b3261e;
+}
+.strength-row[data-strength="medium"] .strength-label {
+  color: #94600c;
+}
+.strength-row[data-strength="strong"] .strength-label {
+  color: #216b35;
 }
 
 /* Main button (also used by links that look like buttons) */
@@ -265,14 +325,32 @@ dialog::backdrop {
   background: #0008;
 }
 
-/* Stand-in CAPTCHA used in demo mode */
-.demo-captcha {
-  display: flex !important;
-  align-items: center;
-  padding: 14px;
-  border: 1px solid var(--tan);
-  border-radius: 8px;
-  background: var(--cream);
+/* The Terms and Privacy pop-up keeps its own content area scrollable. */
+.policy-popup {
+  width: min(520px, calc(100% - 32px));
+  max-height: min(80vh, 640px);
+  padding: 24px;
+  overflow: hidden;
+}
+.policy-popup[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 16px;
+}
+.policy-popup h2 {
+  color: #222;
+  font-size: 20px;
+}
+.policy-popup-content {
+  max-height: min(55vh, 440px);
+  overflow-y: auto;
+  padding-right: 8px;
+  line-height: 1.6;
+  overscroll-behavior: contain;
+}
+.policy-popup .submit-btn {
+  justify-self: end;
+  min-width: 100px;
 }
 
 [hidden] {
@@ -285,6 +363,9 @@ dialog::backdrop {
     padding: 24px 14px;
   }
   .rules {
+    grid-template-columns: 1fr;
+  }
+  .rules-list {
     grid-template-columns: 1fr;
   }
 }

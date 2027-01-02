@@ -1,64 +1,105 @@
-// ----- Customer session (front-end part; PHP must also expire the real one) -----
-const IDLE_LIMIT = 30 * 60 * 1000; // 30 minutes
-const signedIn = () => localStorage.getItem("lastActive") !== null;
-const rootPath = document.querySelector("[data-include]")?.dataset.base || "";
-
-function logout(timedOut) {
-  localStorage.removeItem("lastActive");
-  const note = timedOut ? "#timeout" : ""; // login page explains it
-  location.assign(rootPath + "auth/login_customer.html" + note);
-}
-
-// ends an idle session, otherwise restarts the 30 minutes when the person does something
-function checkIdle(isActivity) {
-  if (!signedIn()) return;
-  if (Date.now() - localStorage.getItem("lastActive") >= IDLE_LIMIT)
-    return logout(true);
-  if (isActivity) localStorage.setItem("lastActive", Date.now());
-}
-["click", "keydown", "mousemove", "scroll", "touchstart"].forEach((type) =>
-  addEventListener(type, () => checkIdle(true), { passive: true }),
-);
-setInterval(checkIdle, 10000); // look every 10 seconds
-checkIdle(true); // opening a page counts as activity
-
-// the header's Login button becomes Logout
-function showLogout(header, base) {
+// Ask PHP whether the current browser has a valid server session.
+async function updateAccountLink(header, base) {
   const link = header.querySelector(".login-btn");
-  link.textContent = "Logout";
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    logout(false);
-  });
-  document.querySelectorAll("[data-guest]").forEach((el) => (el.hidden = true)); // guest-only items
+  const status = header.querySelector(".logout-status");
+
+  try {
+    // Use the server session, not browser storage, to decide whether to show Logout.
+    const session = await KitchenetteAuth.get("session_status.php");
+    if (session.authenticated !== true) return;
+
+    // Replace Login with Logout after PHP confirms an active session.
+    link.textContent = "Logout";
+    link.href = "#logout";
+
+    // Send logout to PHP from every page that uses the shared header.
+    link.addEventListener("click", async (event) => {
+      event.preventDefault();
+
+      // Ignore another click while the server logout request is still running.
+      if (link.getAttribute("aria-disabled") === "true") return;
+      link.setAttribute("aria-disabled", "true");
+      link.textContent = "Logging out...";
+      status.textContent = "";
+
+      try {
+        // Ask PHP to destroy the session and record administrative logout when required.
+        const { ok, result } = await KitchenetteAuth.post("logout.php", {
+          action: "logout",
+        });
+
+        if (!ok) {
+          throw new Error(result.message || "Logout could not be completed.");
+        }
+
+        // Remove any temporary verification or password-reset tokens from this tab.
+        sessionStorage.removeItem("registrationFlowToken");
+        sessionStorage.removeItem("registrationEmail");
+        sessionStorage.removeItem("resetToken");
+        sessionStorage.removeItem("resetEmail");
+
+        // Return to customer login only after PHP confirms logout.
+        location.assign(base + "auth/login_customer.html");
+      } catch (error) {
+        // Keep the page open and allow retry if PHP is unavailable.
+        link.removeAttribute("aria-disabled");
+        link.textContent = "Logout";
+        status.textContent = error.message || "Could not reach the server. Try logging out again.";
+      }
+    });
+
+    // Hide guest-only items when the server confirms an active customer session.
+    document.querySelectorAll("[data-guest]").forEach((item) => {
+      item.hidden = true;
+    });
+  } catch {
+    // Keep the public Login link when the session service is not available.
+  }
 }
 
-// ----- Shared header and footer -----
+// Load the shared header and footer on this page.
 document.querySelectorAll("[data-include]").forEach(async (box) => {
   const base = box.dataset.base || "";
-  const res = await fetch(`${base}includes/${box.dataset.include}.html`);
-  if (!res.ok) return;
-  const part = document.createElement("template");
-  part.innerHTML = await res.text();
-  part.content.querySelectorAll("a[href], img[src]").forEach((el) => {
-    const attr = el.tagName === "A" ? "href" : "src";
-    const path = el.getAttribute(attr);
-    if (!/^(#|http|mailto|tel)/.test(path)) el.setAttribute(attr, base + path);
-    // mark the link of the current page, so the header can underline/highlight it
-    const here = location.pathname.replace(/\/$/, "/index.html");
-    if (
-      el.tagName === "A" &&
-      new URL(el.getAttribute("href"), location.href).pathname === here
-    )
-      el.setAttribute("aria-current", "page");
-  });
-  if (box.dataset.include === "header" && signedIn())
-    showLogout(part.content, base);
-  box.replaceWith(part.content);
+
+  try {
+    // Load the selected shared HTML file.
+    const response = await fetch(`${base}includes/${box.dataset.include}.html`);
+    if (!response.ok) return;
+
+    const part = document.createElement("template");
+    part.innerHTML = await response.text();
+
+    // Fix links and image paths for pages inside subfolders.
+    part.content.querySelectorAll("a[href], img[src]").forEach((element) => {
+      const attribute = element.tagName === "A" ? "href" : "src";
+      const path = element.getAttribute(attribute);
+
+      if (!/^(#|https?:|mailto:|tel:)/i.test(path)) {
+        element.setAttribute(attribute, base + path);
+      }
+
+      // Mark the current page in the shared navigation.
+      const currentPage = location.pathname.replace(/\/$/, "/index.html");
+      if (
+        element.tagName === "A" &&
+        new URL(element.getAttribute("href"), location.href).pathname === currentPage
+      ) {
+        element.setAttribute("aria-current", "page");
+      }
+    });
+
+    // Check the server session before changing the Login link to Logout.
+    if (box.dataset.include === "header") {
+      await updateAccountLink(part.content, base);
+    }
+
+    box.replaceWith(part.content);
+  } catch {
+    // Leave the rest of the page usable if a shared include cannot be loaded.
+  }
 });
 
-// ----- Side drawer menu (phones and tablets) -----
-// Listen on document because the shared header loads asynchronously.
+// Open or close the mobile and tablet navigation drawer.
 function setNavOpen(open, restoreFocus = false) {
   const nav = document.querySelector(".site-header nav");
   const button = document.querySelector(".menu-btn");
@@ -77,6 +118,7 @@ function setNavOpen(open, restoreFocus = false) {
   }
 }
 
+// Handle navigation buttons after the shared header has loaded.
 document.addEventListener("click", (event) => {
   if (event.target.closest(".menu-btn")) {
     const nav = document.querySelector(".site-header nav");
@@ -84,26 +126,25 @@ document.addEventListener("click", (event) => {
     setNavOpen(!isOpen, isOpen);
     return;
   }
+
   if (event.target.closest(".drawer-close, .nav-backdrop")) {
     setNavOpen(false, true);
     return;
   }
+
   if (event.target.closest(".site-header nav a")) {
-    if (document.querySelector(".site-header nav.open")) {
-      setNavOpen(false);
-    }
+    if (document.querySelector(".site-header nav.open")) setNavOpen(false);
   }
 });
 
+// Close the drawer with Escape.
 document.addEventListener("keydown", (event) => {
-  if (
-    event.key === "Escape" &&
-    document.querySelector(".site-header nav.open")
-  ) {
+  if (event.key === "Escape" && document.querySelector(".site-header nav.open")) {
     setNavOpen(false, true);
   }
 });
 
+// Close the drawer when the screen becomes wide enough for the full navigation.
 matchMedia("(min-width: 1024px)").addEventListener("change", (event) => {
   if (event.matches) setNavOpen(false);
 });

@@ -1,75 +1,103 @@
-const form = document.querySelector("#password-form"); // the form
-const { new_password: password, confirm_password: confirm } = form.elements; // two boxes
-const popup = document.querySelector("#confirm"); // confirmation popup
-
-function checkRules() {
-  // tick the checklist
-  const value = password.value; // typed password
-  const rules = {
-    // each rule true or false
-    length: value.length >= 8 && new TextEncoder().encode(value).length <= 72, // size (bcrypt limit)
-    cases: /[A-Z]/.test(value) && /[a-z]/.test(value), // capital and small
-    digit: /\d/.test(value), // number
-    special: /[^A-Za-z0-9\s]/.test(value), // symbol
-    match: value !== "" && value === confirm.value, // both the same
-  };
-  for (const [name, met] of Object.entries(rules))
-    form.querySelector(`[data-rule="${name}"]`).classList.toggle("met", met); // tick
-  return rules; // results
-}
-
+const form = document.querySelector("#password-form");
+const { new_password: password, confirm_password: confirm } = form.elements;
+const popup = document.querySelector("#confirm");
 const submit = form.querySelector(".submit-btn");
-if (sessionStorage.getItem("resetToken"))
-  showSuccess(form, "Code verified. Enter your new password.");
-if (!sessionStorage.getItem("resetToken")) {
-  // opened without verifying a code
-  showMessage(
-    form,
-    "Your reset session has ended. Go to Forgot Password and start again.",
-  );
-  submit.disabled = true;
+
+// Check password requirements and update the list beside the form.
+function updatePasswordRules() {
+  // Check the five password requirements separately from password confirmation.
+  const rules = checkPasswordRules(password.value);
+  const match = password.value !== "" && password.value === confirm.value;
+
+  // Update the five requirement marks and the separate confirmation mark.
+  Object.entries(rules).forEach(([name, passed]) => {
+    form.querySelector(`[data-rule="${name}"]`).classList.toggle("met", passed);
+  });
+  form.querySelector('[data-rule="match"]').classList.toggle("met", match);
+
+  // Rate strength from the five password requirements, not the match result.
+  updatePasswordStrength(form, password.value, rules);
+
+  return { ...rules, match };
 }
 
-form.addEventListener("input", checkRules); // update while typing
+// Require the verified reset token and email before allowing a password change.
+if (!sessionStorage.getItem("resetToken") || !sessionStorage.getItem("resetEmail")) {
+  showMessage(form, "Your reset session has ended. Go to Forgot Password and start again.");
+  submit.disabled = true;
+} else {
+  showSuccess(form, "Code verified. Enter your new password.");
+}
 
+// Update the password checklist while the visitor types.
+form.addEventListener("input", updatePasswordRules);
+
+// Validate the new password before asking the visitor to confirm the change.
 form.addEventListener("submit", (event) => {
-  // Reset Password clicked
-  event.preventDefault(); // no page reload
-  clearErrors(form); // start clean
-  const { match, ...policy } = checkRules(); // get results
-  const strong = Object.values(policy).every(Boolean); // all rules met?
-  if (!strong) showFieldError(password, "Follow all the password rules."); // weak
-  if (!match) showFieldError(confirm, "Passwords do not match."); // different
-  if (strong && match) popup.showModal(); // ask to confirm
+  // Stop the browser from sending the form before the confirmation step.
+  event.preventDefault();
+  clearErrors(form);
+
+  const rules = updatePasswordRules();
+
+  // Require every password rule; confirmation is checked as a separate condition.
+  const passwordIsStrong = Object.values(checkPasswordRules(password.value)).every(Boolean);
+
+  if (!passwordIsStrong) {
+    showFieldError(password, "Follow all five password requirements.");
+  }
+  if (!rules.match) {
+    showFieldError(confirm, "Passwords do not match.");
+  }
+
+  // Ask for confirmation only when all five rules pass and both passwords match.
+  if (passwordIsStrong && rules.match) popup.showModal();
 });
 
-document
-  .querySelector("#cancel")
-  .addEventListener("click", () => popup.close()); // Cancel
+// Close the confirmation dialog without changing the password.
+document.querySelector("#cancel").addEventListener("click", () => {
+  popup.close();
+});
 
+// Send the confirmed password change to PHP.
 document.querySelector("#yes").addEventListener("click", async () => {
-  // Confirm Reset
-  popup.close(); // hide popup
-  submit.disabled = true; // stop a second request
+  // Close the dialog and stop duplicate submissions.
+  popup.close();
+  submit.disabled = true;
+
   try {
-    const { ok, result } = await sendToServer("password_reset.php", {
+    // Send the verified reset flow, email, and new password to PHP.
+    const { ok, result } = await KitchenetteAuth.post("password_reset.php", {
       action: "resetPassword",
       flowToken: sessionStorage.getItem("resetToken"),
+      email: sessionStorage.getItem("resetEmail"),
       new_password: password.value,
       confirm_password: confirm.value,
-    }); // send
+    });
+
+    if (!ok) {
+      // Show server validation errors beside the matching password fields.
+      Object.entries(result.errors || {}).forEach(([name, message]) => {
+        if (name === "new_password") showFieldError(password, message);
+        if (name === "confirm_password") showFieldError(confirm, message);
+      });
+
+      showMessage(form, result.message || "Password could not be changed.");
+      return;
+    }
+
+    // Remove the verified reset token after the server confirms the password change.
+    sessionStorage.removeItem("resetToken");
+    sessionStorage.removeItem("resetEmail");
+
+    // Show the success screen after PHP ends the old sessions and trusted devices.
+    form.hidden = true;
+    document.querySelector(".done").hidden = false;
+  } catch (error) {
+    // Keep the visitor on the page when the server cannot be reached.
+    showMessage(form, error.message || "Password reset is temporarily unavailable.");
+  } finally {
+    // Allow another attempt when PHP did not navigate away from this page.
     submit.disabled = false;
-    if (!ok)
-      return showMessage(
-        form,
-        result.message || "Password could not be changed.",
-      ); // error
-    sessionStorage.removeItem("resetToken"); // finished
-    localStorage.removeItem("lockedUntil"); // a password reset clears the lock
-    form.hidden = true; // hide the form
-    document.querySelector(".done").hidden = false; // show success
-  } catch {
-    submit.disabled = false;
-    showMessage(form, "Password reset is temporarily unavailable."); // server problem
   }
 });
