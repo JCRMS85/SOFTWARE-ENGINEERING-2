@@ -1,5 +1,5 @@
 // Redirects shared by the management pages.
-const MANAGEMENT_LOGIN = "../auth/kitchen_&_management_portal.html";
+const MANAGEMENT_LOGIN = "../auth/management-login.html";
 
 // Return to the management login page, with an optional reason.
 function redirectToLogin(query = "") {

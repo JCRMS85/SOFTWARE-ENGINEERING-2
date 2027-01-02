@@ -156,91 +156,95 @@ function sendExistingAccountNotice(string $email, string $firstName): bool
     );
 }
 
-function checkResendLimit(PDO $pdo, int $customerId): bool
+// 60-second cooldown and at most 5 registration codes per hour.
+function checkResendLimit(PDO $pdo, int $userId): bool
 {
     $query = $pdo->prepare(
-        'SELECT last_sent_at > UTC_TIMESTAMP() - INTERVAL 60 SECOND
-         FROM registration_otps WHERE customer_id = :customer_id'
+        "SELECT COUNT(*) AS total,
+                COALESCE(MAX(created_at) > UTC_TIMESTAMP() - INTERVAL 60 SECOND, 0) AS too_soon
+         FROM otp_tokens
+         WHERE user_id = :user_id AND purpose = 'Registration'
+           AND created_at > UTC_TIMESTAMP() - INTERVAL 1 HOUR"
     );
-    $query->execute(['customer_id' => $customerId]);
-    if ((int) $query->fetchColumn() === 1) {
-        return false;
-    }
+    $query->execute(['user_id' => $userId]);
+    $row = $query->fetch();
 
-    $query = $pdo->prepare(
-        'SELECT COUNT(*) FROM registration_otp_events
-         WHERE customer_id = :customer_id AND sent_at > UTC_TIMESTAMP() - INTERVAL 1 HOUR'
-    );
-    $query->execute(['customer_id' => $customerId]);
-
-    return (int) $query->fetchColumn() < 5;
+    return (int) $row['too_soon'] === 0 && (int) $row['total'] < 5;
 }
 
-function invalidateOtp(PDO $pdo, int $customerId): void
+// Make a code unusable. The row is kept so the hourly limit can count it.
+function invalidateOtp(PDO $pdo, int $otpId): void
 {
-    $query = $pdo->prepare('DELETE FROM registration_otps WHERE customer_id = :customer_id');
-    $query->execute(['customer_id' => $customerId]);
+    $query = $pdo->prepare('UPDATE otp_tokens SET expires_at = UTC_TIMESTAMP() WHERE otp_id = :otp_id');
+    $query->execute(['otp_id' => $otpId]);
 }
 
-function addOtpAttempt(PDO $pdo, int $customerId): int
+function addOtpAttempt(PDO $pdo, int $otpId): int
 {
-    $query = $pdo->prepare(
-        'UPDATE registration_otps SET attempts = attempts + 1 WHERE customer_id = :customer_id'
-    );
-    $query->execute(['customer_id' => $customerId]);
+    $query = $pdo->prepare('UPDATE otp_tokens SET attempts = attempts + 1 WHERE otp_id = :otp_id');
+    $query->execute(['otp_id' => $otpId]);
 
-    $query = $pdo->prepare('SELECT attempts FROM registration_otps WHERE customer_id = :customer_id');
-    $query->execute(['customer_id' => $customerId]);
+    $query = $pdo->prepare('SELECT attempts FROM otp_tokens WHERE otp_id = :otp_id');
+    $query->execute(['otp_id' => $otpId]);
 
     return (int) $query->fetchColumn();
 }
 
-function resendOtpEmail(PDO $pdo, array $customer, string $flowToken): void
+// Replace any earlier code with a new one and email it.
+function createAndSendOtp(PDO $pdo, int $userId, string $email, string $firstName): void
 {
-    if (!checkResendLimit($pdo, (int) $customer['id'])) {
+    if (!checkResendLimit($pdo, $userId)) {
         throw new DomainException('Please wait before requesting another code.');
     }
 
+    $query = $pdo->prepare(
+        "UPDATE otp_tokens SET expires_at = UTC_TIMESTAMP()
+         WHERE user_id = :user_id AND purpose = 'Registration' AND used_at IS NULL"
+    );
+    $query->execute(['user_id' => $userId]);
+
     $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
     $query = $pdo->prepare(
-        'UPDATE registration_otps
-         SET flow_token_hash = :flow_token_hash, otp_hash = :otp_hash,
-             expires_at = UTC_TIMESTAMP() + INTERVAL 5 MINUTE,
-             attempts = 0, last_sent_at = UTC_TIMESTAMP()
-         WHERE customer_id = :customer_id'
+        "INSERT INTO otp_tokens (user_id, purpose, attempts, code_hash, expires_at, created_at)
+         VALUES (:user_id, 'Registration', 0, :code_hash,
+                 UTC_TIMESTAMP() + INTERVAL 5 MINUTE, UTC_TIMESTAMP())"
     );
-    $query->execute([
-        'flow_token_hash' => hash('sha256', $flowToken),
-        'otp_hash' => password_hash($otp, PASSWORD_BCRYPT),
-        'customer_id' => $customer['id'],
-    ]);
-    $query = $pdo->prepare(
-        'INSERT INTO registration_otp_events (customer_id, sent_at) VALUES (:customer_id, UTC_TIMESTAMP())'
-    );
-    $query->execute(['customer_id' => $customer['id']]);
+    $query->execute(['user_id' => $userId, 'code_hash' => password_hash($otp, PASSWORD_BCRYPT)]);
 
-    if (!sendOtpEmail($customer['email'], $customer['first_name'], $otp)) {
+    if (!sendOtpEmail($email, $firstName, $otp)) {
         throw new RuntimeException('OTP email could not be accepted for delivery.');
     }
 }
 
-function activateAccount(PDO $pdo, int $customerId): void
+function activateAccount(PDO $pdo, int $userId): void
 {
     $query = $pdo->prepare(
-        'UPDATE customers SET email_verified_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP()
-         WHERE id = :customer_id AND email_verified_at IS NULL'
+        'UPDATE users SET is_verified = 1, updated_at = UTC_TIMESTAMP()
+         WHERE user_id = :user_id AND is_verified = 0'
     );
-    $query->execute(['customer_id' => $customerId]);
+    $query->execute(['user_id' => $userId]);
     if ($query->rowCount() !== 1) {
         throw new DomainException('Registration is no longer pending.');
     }
 }
 
-function recordRegistration(PDO $pdo, int $customerId): void
+// The otp_tokens table has no flow token column, so the PHP session remembers
+// which account the browser is verifying. user_id 0 means "nothing to verify".
+function startRegistrationFlow(int $userId): string
 {
-    $query = $pdo->prepare(
-        'INSERT INTO registration_records (customer_id, registered_at)
-         VALUES (:customer_id, UTC_TIMESTAMP())'
-    );
-    $query->execute(['customer_id' => $customerId]);
+    $flowToken = bin2hex(random_bytes(32));
+    $_SESSION['registration'] = ['token' => hash('sha256', $flowToken), 'user_id' => $userId];
+
+    return $flowToken;
+}
+
+// Returns the user_id of the flow, or null when the token does not match.
+function registrationFlowUser(string $flowToken): ?int
+{
+    $flow = $_SESSION['registration'] ?? null;
+    if (!$flow || !hash_equals($flow['token'], hash('sha256', $flowToken))) {
+        return null;
+    }
+
+    return (int) $flow['user_id'];
 }
