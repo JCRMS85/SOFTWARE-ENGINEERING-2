@@ -3,7 +3,7 @@ const { email } = form.elements;
 const button = form.querySelector(".submit-btn");
 
 // Validate the email and CAPTCHA before requesting a password-reset code.
-form.addEventListener("submit", async (event) => {
+async function requestPasswordResetOtp(event) {
   // Keep the visitor on the page until PHP returns a result.
   event.preventDefault();
   clearErrors(form);
@@ -58,13 +58,14 @@ form.addEventListener("submit", async (event) => {
     });
 
     // Show the generic server response without revealing whether the email exists.
-    showMessage(form, result.message || "The request could not be completed.");
+    showErrorMessage(form, result.message || "The request could not be completed.");
   } catch (error) {
     // Show a connection error when the PHP server cannot be reached.
-    showMessage(form, error.message || "Password reset is temporarily unavailable.");
+    showErrorMessage(form, error.message || "Password reset is temporarily unavailable.");
   } finally {
     // Let the visitor retry and require a fresh CAPTCHA token.
     button.disabled = false;
     resetCaptcha();
   }
-});
+}
+form.addEventListener("submit", requestPasswordResetOtp);

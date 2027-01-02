@@ -23,17 +23,17 @@ function updatePasswordRules() {
 
 // Require the verified reset token and email before allowing a password change.
 if (!sessionStorage.getItem("resetToken") || !sessionStorage.getItem("resetEmail")) {
-  showMessage(form, "Your reset session has ended. Go to Forgot Password and start again.");
+  showErrorMessage(form, "Your reset session has ended. Go to Forgot Password and start again.");
   submit.disabled = true;
 } else {
-  showSuccess(form, "OTP verified. Enter your new password.");
+  showSuccessMessage(form, "OTP verified. Enter your new password.");
 }
 
 // Update the password checklist while the visitor types.
 form.addEventListener("input", updatePasswordRules);
 
 // Validate the new password before asking the visitor to confirm the change.
-form.addEventListener("submit", (event) => {
+function resetPassword(event) {
   // Stop the browser from sending the form before the confirmation step.
   event.preventDefault();
   clearErrors(form);
@@ -52,15 +52,17 @@ form.addEventListener("submit", (event) => {
 
   // Ask for confirmation only when all five rules pass and both passwords match.
   if (passwordIsStrong && rules.match) popup.showModal();
-});
+}
+form.addEventListener("submit", resetPassword);
 
 // Close the confirmation dialog without changing the password.
-document.querySelector("#cancel").addEventListener("click", () => {
+function cancelPasswordChange() {
   popup.close();
-});
+}
+document.querySelector("#cancel").addEventListener("click", cancelPasswordChange);
 
 // Send the confirmed password change to PHP.
-document.querySelector("#yes").addEventListener("click", async () => {
+async function confirmPasswordChange() {
   // Close the dialog and stop duplicate submissions.
   popup.close();
   submit.disabled = true;
@@ -82,7 +84,7 @@ document.querySelector("#yes").addEventListener("click", async () => {
         if (name === "confirm_password") showFieldError(confirm, message);
       });
 
-      showMessage(form, result.message || "Password could not be changed.");
+      showErrorMessage(form, result.message || "Password could not be changed.");
       return;
     }
 
@@ -95,9 +97,10 @@ document.querySelector("#yes").addEventListener("click", async () => {
     document.querySelector(".done").hidden = false;
   } catch (error) {
     // Keep the visitor on the page when the server cannot be reached.
-    showMessage(form, error.message || "Password reset is temporarily unavailable.");
+    showErrorMessage(form, error.message || "Password reset is temporarily unavailable.");
   } finally {
     // Allow another attempt when PHP did not navigate away from this page.
     submit.disabled = false;
   }
-});
+}
+document.querySelector("#yes").addEventListener("click", confirmPasswordChange);

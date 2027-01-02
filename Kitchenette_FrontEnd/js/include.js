@@ -82,7 +82,7 @@ async function updateAccountLink(header, base) {
 
     const button = menu.querySelector(".logout-btn");
     const status = menu.querySelector(".logout-status");
-    button.addEventListener("click", async () => {
+    async function clickLogout() {
       button.disabled = true; // ignore a second click
       button.textContent = "Logging out...";
       status.textContent = "";
@@ -98,7 +98,8 @@ async function updateAccountLink(header, base) {
         button.textContent = "Logout";
         status.textContent = error.message || "Could not reach the server. Try again.";
       }
-    });
+    }
+    button.addEventListener("click", clickLogout);
 
     // Hide guest-only items when the server confirms an active session.
     document.querySelectorAll("[data-guest]").forEach((item) => {

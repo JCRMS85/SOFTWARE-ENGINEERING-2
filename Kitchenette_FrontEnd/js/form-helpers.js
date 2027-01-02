@@ -1,5 +1,5 @@
 // Show a form-level message returned by the page or PHP.
-function showMessage(form, message) {
+function showErrorMessage(form, message) {
   form.querySelector(".form-error").textContent = message;
 }
 
@@ -16,7 +16,7 @@ function showBelow(id, message) {
 
 // Clear old errors before checking a new submission.
 function clearErrors(form) {
-  showMessage(form, "");
+  showErrorMessage(form, "");
   form.querySelectorAll(".invalid").forEach((box) => {
     box.classList.remove("invalid");
   });
@@ -30,7 +30,7 @@ function clearErrors(form) {
 }
 
 // Show a success message only on pages that have a success area.
-function showSuccess(form, message) {
+function showSuccessMessage(form, message) {
   const success = form.querySelector(".form-success");
   if (success) success.textContent = message;
 }
