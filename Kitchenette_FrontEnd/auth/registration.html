@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -6,8 +6,8 @@
     <title>Create an Account | Kuya Jay's Kitchenette</title>
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/header-footer.css" />
-    <link rel="stylesheet" href="../css/form.css" />
-    <link rel="stylesheet" href="../css/registration.css" />
+    <link rel="stylesheet" href="../css/form.css?v=6" />
+    <link rel="stylesheet" href="../css/registration.css?v=5" />
   </head>
   <body>
     <div data-include="header" data-base="../"></div>
@@ -109,29 +109,45 @@
               <small></small>
             </label>
           </div>
-          <ul class="rules">
-            <li class="rules-title">Password Requirements:</li>
-            <li class="strength-row" aria-live="polite">
-              <span class="strength-bar"
+          <section
+            class="rules rules-registration"
+            aria-labelledby="password-rules-title"
+          >
+            <!-- Keep the heading on its own full-width row. -->
+            <p class="rules-title" id="password-rules-title">
+              Password Requirements:
+            </p>
+            <!-- Keep password strength separate from the two-column checklist. -->
+            <div class="strength-row" aria-live="polite" aria-atomic="true">
+              <span class="strength-label">Strength:</span>
+              <span
+                class="strength-bar"
+                role="progressbar"
+                aria-label="Password requirements met"
+                aria-valuemin="0"
+                aria-valuemax="5"
+                aria-valuenow="0"
                 ><span class="strength-fill"></span
               ></span>
-              <span class="strength-label">Strength: —</span>
-            </li>
-            <li data-rule="length">At least 8 characters</li>
-            <li data-rule="upper">1 uppercase letter</li>
-            <li data-rule="lower">1 lowercase letter</li>
-            <li data-rule="digit">1 number</li>
-            <li data-rule="special">1 special character</li>
-          </ul>
+            </div>
+            <!-- Only the five requirement items take part in the two-column grid. -->
+            <ul class="rules-list">
+              <li data-rule="length">At least 8 characters</li>
+              <li data-rule="upper">1 uppercase letter</li>
+              <li data-rule="lower">1 lowercase letter</li>
+              <li data-rule="digit">1 number</li>
+              <li data-rule="special">1 special character</li>
+            </ul>
+          </section>
           <label class="check"
             ><input type="checkbox" name="agreedToTerms" />
             <span
               >I agree to the
-              <a href="../pages/terms.html" target="_blank" rel="noopener"
+              <a href="../pages/terms.html" data-policy-popup="terms"
                 >Terms of Service</a
               >
               and
-              <a href="../pages/privacy.html" target="_blank" rel="noopener"
+              <a href="../pages/privacy.html" data-policy-popup="privacy"
                 >Privacy Policy</a
               ></span
             ></label
@@ -146,12 +162,29 @@
         </form>
       </section>
     </main>
+
+    <!-- The dialog stays on this page, so closing it keeps the form values. -->
+    <dialog
+      id="policy-popup"
+      class="policy-popup"
+      aria-labelledby="policy-popup-title"
+    >
+      <h2 id="policy-popup-title"></h2>
+      <div class="policy-popup-content" tabindex="0">
+        <p id="policy-popup-text"></p>
+      </div>
+      <button type="button" class="submit-btn" data-popup-close>Close</button>
+    </dialog>
+
     <div data-include="footer" data-base="../"></div>
-    <script src="../js/include.js"></script>
-    <script src="../js/api.js"></script>
-    <script src="../js/form-helpers.js"></script>
+
+    <!-- Keep the changed stylesheets fresh when the browser has older cached copies. -->
+    <script src="../js/api.js?v=5"></script>
+    <script src="../js/include.js?v=3"></script>
+    <script src="../js/form-helpers.js?v=6"></script>
     <script src="../js/captcha.js"></script>
-    <script src="../js/registration.js"></script>
-    <script src="../js/popup.js"></script>
+    <script src="../js/registration.js?v=7"></script>
+    <!-- Load the policy pop-up behavior on this page. -->
+    <script src="../js/popup.js?v=4"></script>
   </body>
 </html>

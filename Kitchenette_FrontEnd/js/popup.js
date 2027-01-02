@@ -1,33 +1,41 @@
-// PLACEHOLDER pop-ups for Terms of Service and Privacy Policy.
-// Replace the text below when the final versions are approved.
-const POPUP_TEXT = {
-  "terms.html": [
-    "Terms of Service",
-    "This is a placeholder. The final Terms of Service are not yet available.",
-  ],
-  "privacy.html": [
-    "Privacy Policy",
-    "This is a placeholder. The final Privacy Policy is not yet available.",
-  ],
+// Show the existing Terms and Privacy placeholder text without leaving registration.
+const policyPopup = document.querySelector("#policy-popup");
+const policyTitle = document.querySelector("#policy-popup-title");
+const policyText = document.querySelector("#policy-popup-text");
+const closePolicyPopup = policyPopup.querySelector("[data-popup-close]");
+
+// Keep the same placeholder text used by the separate policy pages.
+const policyContent = {
+  terms: {
+    title: "Terms of Service",
+    text: "This page is coming soon.",
+  },
+  privacy: {
+    title: "Privacy Policy",
+    text: "This page is coming soon.",
+  },
 };
 
-const infoPopup = document.createElement("dialog");
-infoPopup.className = "info-popup";
-infoPopup.innerHTML = `
-  <h2 id="info-title"></h2>
-  <p></p>
-  <button type="button" class="submit-btn">Close</button>`;
-infoPopup.setAttribute("aria-labelledby", "info-title");
-document.body.append(infoPopup);
-infoPopup.querySelector("button").addEventListener("click", () => infoPopup.close());
+// Open the selected policy in a dialog on the registration page.
+document.querySelectorAll("[data-policy-popup]").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    // Prevent navigation and prevent the label from toggling the agreement checkbox.
+    event.preventDefault();
+    event.stopPropagation();
 
-for (const [page, [title, text]] of Object.entries(POPUP_TEXT)) {
-  document.querySelectorAll(`a[href$="${page}"]`).forEach((link) => {
-    link.addEventListener("click", (event) => {
-      event.preventDefault(); // stay on the form, keep what was typed
-      infoPopup.querySelector("h2").textContent = title;
-      infoPopup.querySelector("p").textContent = text;
-      infoPopup.showModal();
-    });
+    // Show the matching title and keep the approved placeholder wording.
+    const policy = policyContent[link.dataset.policyPopup];
+    if (!policy) return;
+
+    policyTitle.textContent = policy.title;
+    policyText.textContent = policy.text;
+    policyPopup.showModal();
   });
-}
+});
+
+// Close the dialog without resetting or submitting the registration form.
+closePolicyPopup.addEventListener("click", () => {
+  policyPopup.close();
+});
+
+// The browser's native dialog behavior closes the pop-up when Escape is pressed.

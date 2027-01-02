@@ -1,36 +1,70 @@
-const form = document.querySelector("#forgot-form"); // the form
-const { email } = form.elements; // email box
-const button = form.querySelector(".submit-btn"); // Send OTP button
+const form = document.querySelector("#forgot-form");
+const { email } = form.elements;
+const button = form.querySelector(".submit-btn");
 
+// Validate the email and CAPTCHA before requesting a password-reset code.
 form.addEventListener("submit", async (event) => {
-  // button clicked
-  event.preventDefault(); // no page reload
-  clearErrors(form); // start clean
-  const captchaToken = getCaptcha(); // CAPTCHA answer
-  const address = email.value.trim(); // typed email
-  if (!captchaToken) showBelow("captcha-error", "Please complete the CAPTCHA."); // CAPTCHA error
-  if (!isEmail(address))
-    showFieldError(
-      email,
-      address ? "Enter a valid email address." : "This field is required.",
-    ); // email error
-  if (!captchaToken || !isEmail(address)) return; // stop here
-  button.disabled = true; // stop double clicks
+  // Keep the visitor on the page until PHP returns a result.
+  event.preventDefault();
+  clearErrors(form);
+
+  // Read the email and CAPTCHA response.
+  const address = email.value.trim();
+  const captchaToken = getCaptcha();
+  let valid = true;
+
+  // Check the email field and its format.
+  if (!address) {
+    showFieldError(email, "This field is required.");
+    valid = false;
+  } else if (!isEmail(address)) {
+    showFieldError(email, "Enter a valid email address.");
+    valid = false;
+  }
+
+  // Require a real CAPTCHA token.
+  if (!captchaToken) {
+    showBelow("captcha-error", "Please complete the CAPTCHA.");
+    valid = false;
+  }
+
+  // Do not send an incomplete form.
+  if (!valid) return;
+
+  // Prevent double submissions while PHP handles the OTP request.
+  button.disabled = true;
+
   try {
-    const { ok, result } = await sendToServer("password_reset.php", {
+    // Send the reset request to the PHP password-reset endpoint.
+    const { ok, result } = await KitchenetteAuth.post("password_reset.php", {
       action: "requestPasswordResetOtp",
       email: address,
       captchaToken,
-    }); // ask for code
-    if (ok) {
-      // request accepted
-      sessionStorage.setItem("resetToken", result.flowToken); // remember this reset
-      return location.assign("reset-code.html"); // go to code page
+    });
+
+    if (ok && result.flowToken) {
+      // Keep the server-issued reset token and email for OTP verification.
+      sessionStorage.setItem("resetToken", result.flowToken);
+      sessionStorage.setItem("resetEmail", address);
+      sessionStorage.removeItem("cooldown_resetToken");
+      location.assign("reset-code.html");
+      return;
     }
-    showMessage(form, result.message || "The request could not be completed."); // such as too many requests
-  } catch {
-    showMessage(form, "Password reset is temporarily unavailable."); // server problem
+
+    // Show CAPTCHA and email validation errors returned by PHP.
+    Object.entries(result.errors || {}).forEach(([name, message]) => {
+      if (name === "captcha") showBelow("captcha-error", message);
+      else if (name === "email") showFieldError(email, message);
+    });
+
+    // Show the generic server response without revealing whether the email exists.
+    showMessage(form, result.message || "The request could not be completed.");
+  } catch (error) {
+    // Show a connection error when the PHP server cannot be reached.
+    showMessage(form, error.message || "Password reset is temporarily unavailable.");
+  } finally {
+    // Let the visitor retry and require a fresh CAPTCHA token.
+    button.disabled = false;
+    resetCaptcha();
   }
-  button.disabled = false; // allow retry
-  resetCaptcha(); // new CAPTCHA
 });

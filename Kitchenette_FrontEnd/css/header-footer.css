@@ -40,6 +40,11 @@
 .site-header nav a:hover {
   text-decoration: underline;
 }
+.site-header .logout-status {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+}
 .site-header .login-btn {
   background: var(--mint);
   color: var(--green);

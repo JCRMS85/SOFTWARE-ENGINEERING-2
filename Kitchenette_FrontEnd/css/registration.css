@@ -30,15 +30,6 @@
   accent-color: var(--green);
 }
 
-/* Text inside the Terms and Privacy pop-up */
-.info-popup p {
-  margin: 8px 0 16px;
-  font-size: 14px;
-}
-.info-popup .submit-btn {
-  width: 100%;
-}
-
 /* One column on phones */
 @media (max-width: 540px) {
   .row {
