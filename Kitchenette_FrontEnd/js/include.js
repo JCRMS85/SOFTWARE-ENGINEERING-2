@@ -18,7 +18,7 @@ async function requestLogout() {
 }
 
 // Watch for inactivity and log the customer out when the limit is reached.
-function startIdleTimer(base, limit = IDLE_LIMIT, loginPage = "auth/login_customer.html") {
+function startIdleTimer(base, limit = IDLE_LIMIT, loginPage = "auth/customer-login.html") {
   let ended = false;
 
   async function checkIdle() {
@@ -91,7 +91,7 @@ async function updateAccountLink(header, base) {
         await requestLogout();
         clearTemporaryData();
         // Return to the matching login only after PHP confirms logout.
-        location.assign(base + (isCustomer ? "auth/login_customer.html" : "auth/kitchen_&_management_portal.html"));
+        location.assign(base + (isCustomer ? "auth/customer-login.html" : "auth/management-login.html"));
       } catch (error) {
         // Keep the page open and allow another try.
         button.disabled = false;
@@ -108,7 +108,7 @@ async function updateAccountLink(header, base) {
 
     // Management roles time out after 15 minutes, customers after 30.
     if (isCustomer) startIdleTimer(base);
-    else startIdleTimer(base, 15 * 60 * 1000, "auth/kitchen_&_management_portal.html");
+    else startIdleTimer(base, 15 * 60 * 1000, "auth/management-login.html");
   } catch {
     // Keep the public Login link when the session service is not available.
   }

@@ -25,7 +25,7 @@ async function adminApi(action, data = {}) {
   [result.accounts, result.messages, result.activity, result.errors, result.notifications].forEach((list) => {
     if (!Array.isArray(list)) return;
     list.forEach((row) => {
-      ["user_id", "message_id", "log_id", "id"].forEach((key) => { if (key in row) row[key] = Number(row[key]); });
+      ["user_id", "message_id", "log_id", "error_id", "id"].forEach((key) => { if (key in row) row[key] = Number(row[key]); });
       ["read", "alert"].forEach((key) => { if (key in row) row[key] = row[key] === true || Number(row[key]) === 1; });
     });
   });

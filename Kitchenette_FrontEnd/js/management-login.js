@@ -53,10 +53,12 @@ async function submitLogin(event) {
       captchaToken,
     });
 
+    const passed = ok && result.success === true;
+
     // Untrusted device: PHP sent an OTP.
-    if (ok && result.otpRequired && result.flowToken) {
+    if (passed && result.otpRequired && result.flowToken) {
       showLoginOtpView(result.flowToken, address);
-    } else if (ok) {
+    } else if (passed) {
       // Trusted device: PHP already created the session.
       if (!redirectToDashboard(result)) showErrorMessage(form, "The dashboard could not be opened.");
     } else if (result.lockSeconds) {
@@ -67,7 +69,7 @@ async function submitLogin(event) {
       // Show PHP's field errors under the matching inputs.
       if (result.errors?.email) showFieldError(email, result.errors.email);
       if (result.errors?.password) showFieldError(password, result.errors.password);
-      showErrorMessage(form, result.message || "Invalid email or password.");
+      showErrorMessage(form, result.message || (ok ? "The server returned an incomplete reply." : "Invalid email or password."));
     }
   } catch (error) {
     showErrorMessage(form, error.message || "Login is temporarily unavailable.");

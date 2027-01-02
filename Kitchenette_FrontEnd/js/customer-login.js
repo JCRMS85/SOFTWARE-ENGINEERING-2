@@ -68,7 +68,7 @@ async function submitLogin(event) {
       captchaToken,
     });
 
-    if (ok) {
+    if (ok && result.success === true) {
       // Use only a same-site redirect supplied by the backend.
       const nextPage = new URL(result.redirectUrl || "../index.html", location.href);
       const safePage = nextPage.origin === location.origin ? nextPage.href : "../index.html";
@@ -102,7 +102,7 @@ async function submitLogin(event) {
     }
 
     // Keep failed credentials indistinguishable, as required by the SDD.
-    showErrorMessage(form, result.message || "Invalid email or password.");
+    showErrorMessage(form, result.message || (ok ? "The server returned an incomplete reply." : "Invalid email or password."));
   } catch (error) {
     // Show the connection or server response problem without pretending login worked.
     showErrorMessage(form, error.message || "Login is temporarily unavailable.");

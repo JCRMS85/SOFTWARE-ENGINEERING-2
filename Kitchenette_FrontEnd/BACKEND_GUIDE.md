@@ -1,5 +1,7 @@
 > **Current status:** only `registration.php` and `registration_config.php` exist. `login.php`, `password_reset.php`, `logout.php`, `session_status.php` and `csrf_token.php` still need to be built. The front end accepts replies without `success` and works without a CSRF token until `csrf_token.php` is added.
 
+> **Database alignment:** `database/schema.sql` (from the SDD data dictionary) is the source of truth. Where this guide mentions `customers`, `registration_otps`, `registration_otp_events` or `registration_records`, use `users`, `otp_tokens` and `roles` instead. Registration PHP already does.
+
 # Backend Guide: Customer Authentication
 
 This guide explains the PHP work needed to connect the front end to the backend. The PHP files are **not included** in this front-end project. Do not replace the requests with browser demo data or hard-coded responses.
@@ -353,20 +355,24 @@ Success must include `"success": true`. Failure: non-2xx status or `"success": f
 
 | Action | Request fields | Reply besides `success` |
 |---|---|---|
-| `getAccounts` | none | `accounts: [{user_id, first_name, last_name, email, contact_number, role_name, last_active}]` |
+| `getAccounts` | none | `accounts: [{user_id, first_name, last_name, email, contact_number, role_name, last_login_at, created_at}]` |
 | `sendOtpEmail` | `email`, `purpose: "ACCOUNT_CREATION"` | `flowToken`, or `errors: {email}` |
 | `submitOtp` | `email`, `otp`, `flowToken` | or `errors: {otp}` (wrong or expired) |
 | `saveAccount` | `account: {role_name, first_name, last_name, email, contact_number, password}`, `flowToken` | |
 | `confirmEditAccount` | `user_id`, `changes: {first_name, last_name, contact_number}` | |
 | `confirmAccountDeletion` | `user_id` | |
-| `getLogs` | none | `activity: [{log_id, user_id, first_name, last_name, role_name, activity, logged_at}]`, `errors: [{log_id, error_type, error_message, logged_at}]` |
-| `getTechContactMessages` | none | `messages: [{message_id, sender_name, sender_email, subject, message, date_sent, status, reply_message, replied_by, date_replied}]`; `status` is `Awaiting Reply` or `Replied` |
+| `getLogs` | none | `activity: [{log_id, user_id, first_name, last_name, role_name, activity, logged_at}]`, `errors: [{error_id, error_type, error_message, logged_at}]` |
+| `getTechContactMessages` | none | `messages: [{message_id, sender_name, sender_email, subject, message, sent_at, status, reply_message, replied_by, replied_at}]`; `status` is `Awaiting Reply` or `Replied` |
 | `confirmSendReply` | `message_id`, `reply_message` | on email failure: `success: false, emailFailed: true` |
 | `viewProfile` | none | `profile: {first_name, last_name, email, contact_number}` |
 | `confirmSaveChanges` | `changes: {first_name, last_name, contact_number}` | |
 | `confirmPasswordChange` | `current_password`, `new_password`, `confirm_password` | or `errors: {current_password}` / `{new_password}` |
 | `getNotifications` | none | `notifications: [{id, title, description, created_at, page, read, alert}]`; `page` like `messages.html?id=5` |
 | `markNotificationRead` | `id` (`null` = mark all) | |
+
+Field names follow the SDD data dictionary. `contact_number` is 11 digits starting with `09`. Return lists newest first. The 3-year deletion rule uses `last_login_at`, or `created_at` if the customer never logged in.
+
+Login replies must include `success: true`; without it the browser does not sign the user in.
 
 Also required: `csrf_token.php` returns `{csrfToken}`; `session_status.php` returns `{authenticated, role}`; `logout.php` ends the session.
 

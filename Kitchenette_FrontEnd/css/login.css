@@ -38,5 +38,12 @@
   gap: 8px;
 }
 /* Same checkbox style as Registration */
-.card label.trust { font-weight: 400; }
-.card label.trust input[type="checkbox"] { flex-shrink: 0; width: 18px; height: 18px; accent-color: var(--green); }
+.card label.trust {
+  font-weight: 400;
+}
+.card label.trust input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+}

@@ -3,10 +3,13 @@ const $ = (selector) => document.querySelector(selector);
 // Escape data before putting it into HTML.
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const formatDate = (iso) => new Date(iso).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
-const isName = (value) => /^[\p{L} .'-]{1,50}$/u.test(value);
-// Accepts 09XXXXXXXXX or +639XXXXXXXXX, with spaces or dashes.
-const isContact = (value) => /^(\+63|0)9\d{9}$/.test(value.replace(/[\s-]/g, ""));
-const formData = (form) => Object.fromEntries(new FormData(form));
+const isName = (value) => /^[\p{L} .'-]{1,100}$/u.test(value);
+// 11 digits starting with 09, as stored (SDD: VARCHAR(11)). Spaces and dashes are removed.
+const cleanContact = (value) => value.replace(/[\s-]/g, "");
+const isContact = (value) => /^09\d{9}$/.test(cleanContact(value));
+// Send trimmed values to PHP. Passwords are never changed.
+const formData = (form) => Object.fromEntries([...new FormData(form)].map(([name, value]) =>
+  [name, name.includes("password") ? value : name === "contact_number" ? cleanContact(value) : value.trim()]));
 
 // Small line icons (24x24 paths).
 const icons = {

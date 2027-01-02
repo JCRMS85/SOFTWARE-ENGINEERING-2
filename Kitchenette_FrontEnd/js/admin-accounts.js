@@ -55,7 +55,7 @@ function showValidationErrors(form) {
     let error = "";
     if (!value) error = "This field is required.";
     else if (input.name.endsWith("_name") && !isName(value)) error = "Use letters only.";
-    else if (input.name === "contact_number" && !isContact(value)) error = "Use 09XXXXXXXXX or +639XXXXXXXXX.";
+    else if (input.name === "contact_number" && !isContact(value)) error = "Use 11 digits starting with 09.";
     else if (input.name === "email" && !isEmail(value)) error = "Enter a valid email address.";
     if (error) {
       showFieldError(input, error);
@@ -131,7 +131,7 @@ function requestAccountDeletion(user_id) {
   if (a.role_name === "System Admin") reason = "System Admin account cannot be deleted";
   else if (a.role_name === "Owner" && onlyOne) reason = "at least one owner account must remain";
   else if (a.role_name === "Event Organizer" && onlyOne) reason = "at least one event organizer account must remain";
-  else if (a.role_name === "Customer" && !(new Date(a.last_active) <= limit)) reason = "customer account must be inactive for at least 3 years";
+  else if (a.role_name === "Customer" && !(new Date(a.last_login_at || a.created_at) <= limit)) reason = "customer account must be inactive for at least 3 years";
   if (reason) {
     const form = openModal("Delete Blocked", `<div class="actions"><button type="button" data-cancel>Close</button></div>`);
     form.querySelector("[data-cancel]").onclick = closeModal;

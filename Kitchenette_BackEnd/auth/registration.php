@@ -43,6 +43,14 @@ if (strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'appli
     respond(415, ['message' => 'Expected a JSON request.']);
 }
 
+// The session links the browser to its pending registration.
+session_start([
+    'cookie_httponly' => true,
+    'cookie_samesite' => 'Strict',
+    'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'use_strict_mode' => true,
+]);
+
 $payload = json_decode(file_get_contents('php://input'), true);
 if (!is_array($payload)) {
     respond(400, ['message' => 'Invalid request.']);
@@ -66,78 +74,49 @@ try {
 
         $pdo = databaseConnection();
         $query = $pdo->prepare(
-            'SELECT id, first_name, email, email_verified_at
-             FROM customers WHERE email = :email LIMIT 1'
+            'SELECT user_id, first_name, email, is_verified FROM users WHERE email = :email LIMIT 1'
         );
         $query->execute(['email' => $fields['email']]);
         $existing = $query->fetch();
-        $flowToken = bin2hex(random_bytes(32));
+        // The same reply is sent whether or not the email is already registered.
+        $message = 'If this address can be used to continue, a verification email has been sent.';
 
-        if ($existing && $existing['email_verified_at'] !== null) {
+        if ($existing && (int) $existing['is_verified'] === 1) {
             if (!sendExistingAccountNotice($existing['email'], $existing['first_name'])) {
                 throw new RuntimeException('Account notice email could not be accepted for delivery.');
             }
-            respond(200, [
-                'flowToken' => $flowToken,
-                'message' => 'If this address can be used to continue, a verification email has been sent.',
-            ]);
+            respond(200, ['flowToken' => startRegistrationFlow(0), 'message' => $message]);
         }
 
-        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $pdo->beginTransaction();
         if ($existing) {
-            $query = $pdo->prepare(
-                'SELECT customer_id FROM registration_otps WHERE customer_id = :customer_id FOR UPDATE'
-            );
-            $query->execute(['customer_id' => $existing['id']]);
-            $otpRecord = $query->fetch();
-            if (!$otpRecord) {
-                throw new DomainException('Pending registration is unavailable. Please register again.');
-            }
-            resendOtpEmail($pdo, $existing, $flowToken);
-            $customerId = (int) $existing['id'];
+            $userId = (int) $existing['user_id'];
+            createAndSendOtp($pdo, $userId, $existing['email'], $existing['first_name']);
         } else {
             $query = $pdo->prepare(
-                'INSERT INTO customers
-                 (first_name, last_name, email, contact_number, password_hash, terms_accepted_at, created_at, updated_at)
-                 VALUES (:first_name, :last_name, :email, :contact_number, :password_hash,
-                         UTC_TIMESTAMP(), UTC_TIMESTAMP(), UTC_TIMESTAMP())'
+                "INSERT INTO users
+                 (role_id, first_name, last_name, email, password, contact_number,
+                  is_verified, failed_attempts, terms_accepted_at, created_at, updated_at)
+                 SELECT role_id, :first_name, :last_name, :email, :password, :contact_number,
+                        0, 0, UTC_TIMESTAMP(), UTC_TIMESTAMP(), UTC_TIMESTAMP()
+                 FROM roles WHERE role_name = 'Customer'"
             );
             $query->execute([
                 'first_name' => $fields['first_name'],
                 'last_name' => $fields['last_name'],
                 'email' => $fields['email'],
+                'password' => password_hash($fields['password'], PASSWORD_BCRYPT),
                 'contact_number' => $fields['contact_number'],
-                'password_hash' => password_hash($fields['password'], PASSWORD_BCRYPT),
             ]);
-            $customerId = (int) $pdo->lastInsertId();
-
-            $query = $pdo->prepare(
-                'INSERT INTO registration_otps
-                 (customer_id, flow_token_hash, otp_hash, expires_at, attempts, last_sent_at)
-                 VALUES (:customer_id, :flow_token_hash, :otp_hash,
-                         UTC_TIMESTAMP() + INTERVAL 5 MINUTE, 0, UTC_TIMESTAMP())'
-            );
-            $query->execute([
-                'customer_id' => $customerId,
-                'flow_token_hash' => hash('sha256', $flowToken),
-                'otp_hash' => password_hash($otp, PASSWORD_BCRYPT),
-            ]);
-            $query = $pdo->prepare(
-                'INSERT INTO registration_otp_events (customer_id, sent_at)
-                 VALUES (:customer_id, UTC_TIMESTAMP())'
-            );
-            $query->execute(['customer_id' => $customerId]);
-            if (!sendOtpEmail($fields['email'], $fields['first_name'], $otp)) {
-                throw new RuntimeException('OTP email could not be accepted for delivery.');
+            if ($query->rowCount() !== 1) {
+                throw new RuntimeException('The Customer role is missing from the roles table.');
             }
+            $userId = (int) $pdo->lastInsertId();
+            createAndSendOtp($pdo, $userId, $fields['email'], $fields['first_name']);
         }
         $pdo->commit();
 
-        respond(200, [
-            'flowToken' => $flowToken,
-            'message' => 'If this address can be used to continue, a verification email has been sent.',
-        ]);
+        respond(200, ['flowToken' => startRegistrationFlow($userId), 'message' => $message]);
     }
 
     if ($action === 'verifyRegistrationOtp') {
@@ -147,33 +126,33 @@ try {
             respond(422, ['message' => 'Enter the six-digit verification code.']);
         }
 
+        $invalid = 'The code is invalid or expired. Request a new code and try again.';
+        $userId = registrationFlowUser($flowToken);
+        if (!$userId) {
+            respond(422, ['message' => $invalid]);
+        }
+
         $pdo = databaseConnection();
         $pdo->beginTransaction();
+        // Only the newest code can be used.
         $query = $pdo->prepare(
-            'SELECT c.id, o.otp_hash, o.attempts,
-                    o.expires_at <= UTC_TIMESTAMP() AS is_expired
-             FROM registration_otps o
-             JOIN customers c ON c.id = o.customer_id
-             WHERE o.flow_token_hash = :flow_token_hash AND c.email_verified_at IS NULL
-             LIMIT 1 FOR UPDATE'
+            "SELECT otp_id, code_hash, attempts, used_at, expires_at <= UTC_TIMESTAMP() AS is_expired
+             FROM otp_tokens
+             WHERE user_id = :user_id AND purpose = 'Registration'
+             ORDER BY otp_id DESC LIMIT 1 FOR UPDATE"
         );
-        $query->execute(['flow_token_hash' => hash('sha256', $flowToken)]);
-        $registration = $query->fetch();
-        if (!$registration) {
+        $query->execute(['user_id' => $userId]);
+        $code = $query->fetch();
+
+        if (!$code || $code['used_at'] !== null || (int) $code['attempts'] >= 5 || (int) $code['is_expired'] === 1) {
             $pdo->rollBack();
-            respond(422, ['message' => 'The code is invalid or expired. Request a new code and try again.']);
+            respond(422, ['message' => $invalid]);
         }
 
-        if ((int) $registration['attempts'] >= 5 || (int) $registration['is_expired'] === 1) {
-            invalidateOtp($pdo, (int) $registration['id']);
-            $pdo->commit();
-            respond(422, ['message' => 'The code is invalid or expired. Request a new code and try again.']);
-        }
-
-        if (!password_verify($otp, $registration['otp_hash'])) {
-            $attempts = addOtpAttempt($pdo, (int) $registration['id']);
+        if (!password_verify($otp, $code['code_hash'])) {
+            $attempts = addOtpAttempt($pdo, (int) $code['otp_id']);
             if ($attempts >= 5) {
-                invalidateOtp($pdo, (int) $registration['id']);
+                invalidateOtp($pdo, (int) $code['otp_id']);
             }
             $pdo->commit();
             respond(422, [
@@ -183,40 +162,39 @@ try {
             ]);
         }
 
-        activateAccount($pdo, (int) $registration['id']);
-        recordRegistration($pdo, (int) $registration['id']);
-        invalidateOtp($pdo, (int) $registration['id']);
+        activateAccount($pdo, $userId);
+        $query = $pdo->prepare('UPDATE otp_tokens SET used_at = UTC_TIMESTAMP() WHERE otp_id = :otp_id');
+        $query->execute(['otp_id' => $code['otp_id']]);
         $pdo->commit();
+        unset($_SESSION['registration']);
         respond(200, ['message' => 'Your email has been verified. Your account is ready.']);
     }
 
     if ($action === 'clickResendOtp') {
-        $flowToken = registrationString($payload, 'flowToken');
-        if (!preg_match('/^[a-f0-9]{64}$/', $flowToken)) {
-            respond(422, ['message' => 'Your verification session has expired. Start registration again.']);
+        $expired = 'Your verification session has expired. Start registration again.';
+        $userId = registrationFlowUser(registrationString($payload, 'flowToken'));
+        if ($userId === null) {
+            respond(422, ['message' => $expired]);
         }
 
-        $pdo = databaseConnection();
-        $pdo->beginTransaction();
-        $query = $pdo->prepare(
-            'SELECT c.id, c.first_name, c.email
-             FROM registration_otps o
-             JOIN customers c ON c.id = o.customer_id
-             WHERE o.flow_token_hash = :flow_token_hash AND c.email_verified_at IS NULL
-             LIMIT 1 FOR UPDATE'
-        );
-        $query->execute(['flow_token_hash' => hash('sha256', $flowToken)]);
-        $registration = $query->fetch();
-        if (!$registration) {
-            $pdo->rollBack();
-            respond(422, ['message' => 'Your verification session has expired. Start registration again.']);
+        if ($userId > 0) {
+            $pdo = databaseConnection();
+            $pdo->beginTransaction();
+            $query = $pdo->prepare(
+                'SELECT first_name, email FROM users WHERE user_id = :user_id AND is_verified = 0 FOR UPDATE'
+            );
+            $query->execute(['user_id' => $userId]);
+            $user = $query->fetch();
+            if (!$user) {
+                $pdo->rollBack();
+                respond(422, ['message' => $expired]);
+            }
+            createAndSendOtp($pdo, $userId, $user['email'], $user['first_name']);
+            $pdo->commit();
         }
 
-        $newFlowToken = bin2hex(random_bytes(32));
-        resendOtpEmail($pdo, $registration, $newFlowToken);
-        $pdo->commit();
         respond(200, [
-            'flowToken' => $newFlowToken,
+            'flowToken' => startRegistrationFlow($userId),
             'message' => 'A new verification code has been sent.',
         ]);
     }
