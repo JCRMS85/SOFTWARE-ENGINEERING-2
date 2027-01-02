@@ -4,7 +4,7 @@ const EMPTY = "No matching Tech contact messages found.";
 
 function renderTechContactMessagesTable(list) {
   $("#list").innerHTML = table(["Message ID", "Sender", "Subject", "Date Sent", "Status", "Action"], list.map((m) =>
-    [m.message_id, esc(m.sender_name), esc(m.subject), formatDate(m.date_sent), pill(m.status),
+    [m.message_id, esc(m.sender_name), esc(m.subject), formatDate(m.sent_at), pill(m.status),
       `<button data-id="${m.message_id}">${m.status === "Replied" ? "View" : "Reply"}</button>`]), EMPTY);
 }
 
@@ -28,8 +28,8 @@ function selectTechContactMessage(message_id, draft = "") {
   const m = messages?.find((item) => item.message_id === message_id);
   if (!m) return;
   const replied = m.status === "Replied";
-  const rows = [["Message ID", m.message_id], ["Sender", m.sender_name], ["Email", m.sender_email], ["Subject", m.subject], ["Message", m.message], ["Date Sent", formatDate(m.date_sent)], ["Status", m.status]];
-  if (replied) rows.push(["Reply", m.reply_message], ["Replied By", m.replied_by], ["Date Replied", formatDate(m.date_replied)]);
+  const rows = [["Message ID", m.message_id], ["Sender", m.sender_name], ["Email", m.sender_email], ["Subject", m.subject], ["Message", m.message], ["Date Sent", formatDate(m.sent_at)], ["Status", m.status]];
+  if (replied) rows.push(["Reply", m.reply_message], ["Replied By", m.replied_by], ["Date Replied", formatDate(m.replied_at)]);
   const form = openModal("Tech Support Message", `<div class="details">${rows.map(([k, v]) => `<p><b>${k}</b>${esc(v)}</p>`).join("")}</div>` + (replied
     ? `<div class="actions"><button type="button" data-cancel>Close</button></div>`
     : `<label>Reply to sender *<span class="field"><textarea name="reply" rows="4" maxlength="2000">${esc(draft)}</textarea></span><small></small></label>${buttons("Send Reply")}`));

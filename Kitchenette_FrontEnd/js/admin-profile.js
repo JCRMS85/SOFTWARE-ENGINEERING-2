@@ -40,7 +40,7 @@ function submitProfileChanges(form) {
   const { first_name, last_name, contact_number } = form.elements;
   const bad = [first_name, last_name].filter((input) => !isName(input.value.trim()));
   bad.forEach((input) => showFieldError(input, "Use letters only."));
-  if (!isContact(contact_number.value)) showFieldError(contact_number, "Use 09XXXXXXXXX or +639XXXXXXXXX.");
+  if (!isContact(contact_number.value)) showFieldError(contact_number, "Use 11 digits starting with 09.");
   if (bad.length || !isContact(contact_number.value)) return;
   showSaveConfirmation(changes);
 }

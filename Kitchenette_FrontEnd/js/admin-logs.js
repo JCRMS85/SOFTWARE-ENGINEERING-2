@@ -11,7 +11,7 @@ const renderActivityLogsTable = (list) => {
 };
 const renderSystemErrorLogsTable = (list) => {
   $("#list").innerHTML = table(["Log ID", "Error Type", "Error Message", "Date & Time"],
-    list.map((l) => [l.log_id, esc(l.error_type), esc(l.error_message), formatDate(l.logged_at)]), "");
+    list.map((l) => [l.error_id, esc(l.error_type), esc(l.error_message), formatDate(l.logged_at)]), "");
 };
 
 // Apply search, time and role (activity only), then redraw.
