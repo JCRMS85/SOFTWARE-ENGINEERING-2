@@ -54,7 +54,9 @@ function startCooldown(key) {
   showTimeLeft();
 }
 
-function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
+function codePage({ file, tokenKey, emailKey, verifyAction, onVerified, extraData, onRestart }) {
+  // Keeps the last PHP reply so onVerified can read it.
+  let reply = {};
   const submit = form.querySelector(".submit-btn");
 
   // Require the server-issued flow token and the email saved by the previous page.
@@ -75,6 +77,14 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
         email: sessionStorage.getItem(emailKey),
         flowToken: sessionStorage.getItem(tokenKey),
       });
+
+      reply = result;
+
+      // PHP asks for a fresh login after too many wrong codes.
+      if (result.restartLogin && onRestart) {
+        onRestart();
+        return false;
+      }
 
       // PHP sends a new token after a resend, so save it for the next check.
       if (ok && result.flowToken) {
@@ -110,8 +120,8 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
     // Prevent another verification request while PHP checks this code.
     submit.disabled = true;
 
-    if (await call({ action: verifyAction, otp })) {
-      onVerified();
+    if (await call({ action: verifyAction, otp, ...extraData?.() })) {
+      onVerified(reply);
       return;
     }
 

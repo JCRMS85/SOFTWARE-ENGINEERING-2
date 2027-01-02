@@ -1,0 +1,24 @@
+// Logout and 15-minute idle timeout for the management dashboards.
+const logoutButton = document.querySelector("#logout");
+
+async function clickLogout() {
+  logoutButton.disabled = true;
+  try {
+    await requestLogout();
+    clearTemporaryData();
+    redirectToLogin();
+  } catch (error) {
+    logoutButton.disabled = false;
+    document.querySelector(".form-error").textContent = error.message;
+  }
+}
+logoutButton.addEventListener("click", clickLogout);
+startIdleTimer("../", 15 * 60 * 1000, "auth/kitchen_&_management_portal.html");
+
+// Send visitors without a session back to login. PHP must also protect dashboard data.
+KitchenetteAuth.get("session_status.php")
+  .then((session) => {
+    if (session.authenticated !== true) redirectToLogin();
+  })
+  // The endpoint is not built yet, so stay on the page if it cannot be read.
+  .catch(() => {});

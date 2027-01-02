@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Verify Login | Kuya Jay's Kitchenette</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/form.css" />
+    <link rel="stylesheet" href="../css/login.css" />
+    <link rel="stylesheet" href="../css/forgot-password.css" />
+  </head>
+  <body>
+    <main class="auth-bg login-bg">
+      <section class="card">
+        <div class="card-head">
+          <img src="../images/kitchenette_logo.jpg" alt="Logo" />
+          <div>
+            <h1>Kuya Jay's Kitchenette</h1>
+            <p>Management Login</p>
+          </div>
+        </div>
+        <form id="code-form" novalidate>
+          <div>
+            <h2>Verify Your Login</h2>
+            <p class="hint">
+              A 6-digit code was sent to your registered email. It expires in 5
+              minutes.
+            </p>
+          </div>
+          <p class="form-error" role="alert"></p>
+          <p class="form-success" role="status"></p>
+          <div class="code">
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="1"
+              aria-label="Digit 1"
+            />
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="1"
+              aria-label="Digit 2"
+            />
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="1"
+              aria-label="Digit 3"
+            />
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="1"
+              aria-label="Digit 4"
+            />
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="1"
+              aria-label="Digit 5"
+            />
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="1"
+              aria-label="Digit 6"
+            />
+          </div>
+          <!-- Sent as trustDevice; the server creates the 30-day cookie -->
+          <label class="trust"
+            ><input type="checkbox" id="trust-device" /> Trust This Device for
+            30 Days</label
+          >
+          <button type="submit" class="submit-btn">Verify OTP</button>
+          <button type="button" class="link-btn" id="resend">Resend OTP</button>
+          <p class="back">
+            <a href="kitchen_&_management_portal.html">Back to Login</a>
+          </p>
+        </form>
+      </section>
+    </main>
+    <script src="../js/api.js"></script>
+    <script src="../js/form-helpers.js"></script>
+    <script src="../js/code-boxes.js"></script>
+    <script src="../js/management-common.js"></script>
+    <script src="../js/login-otp.js"></script>
+  </body>
+</html>
