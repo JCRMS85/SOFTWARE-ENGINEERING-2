@@ -82,7 +82,7 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
       }
 
       if (!ok) {
-        showMessage(form, result.message || "The code could not be verified.");
+        showMessage(form, result.message || "Incorrect or expired OTP. Please try again.");
         return false;
       }
 
@@ -134,7 +134,7 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified }) {
       // Start a new 60-second wait.
       sessionStorage.setItem(cooldownKey, Date.now() + 60000);
       // Show a generic success message without displaying the code or account status.
-      showSuccess(form, "A new code was requested. Check your email.");
+      showSuccess(form, "A new OTP has been sent to your email.");
       boxes.forEach((box) => {
         box.value = "";
       });

@@ -26,7 +26,7 @@ if (!sessionStorage.getItem("resetToken") || !sessionStorage.getItem("resetEmail
   showMessage(form, "Your reset session has ended. Go to Forgot Password and start again.");
   submit.disabled = true;
 } else {
-  showSuccess(form, "Code verified. Enter your new password.");
+  showSuccess(form, "OTP verified. Enter your new password.");
 }
 
 // Update the password checklist while the visitor types.

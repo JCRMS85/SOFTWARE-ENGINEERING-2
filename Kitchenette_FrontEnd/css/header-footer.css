@@ -40,11 +40,6 @@
 .site-header nav a:hover {
   text-decoration: underline;
 }
-.site-header .logout-status {
-  color: #fff;
-  font-size: 12px;
-  font-weight: 400;
-}
 .site-header .login-btn {
   background: var(--mint);
   color: var(--green);
@@ -79,6 +74,80 @@
   text-decoration-color: var(--yellow);
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
+}
+
+/* Profile icon and its dropdown (logged-in customer) */
+.account-menu {
+  position: relative;
+}
+.account-menu summary {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--mint);
+  list-style: none;
+  cursor: pointer;
+}
+.account-menu summary::-webkit-details-marker {
+  display: none;
+}
+.account-menu svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2;
+}
+.summary-text {
+  display: none; /* the words are only used in the side menu */
+}
+.account-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 4px;
+  width: 240px;
+  padding: 12px;
+  background: #fff;
+  color: var(--text);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #0004;
+  overflow-wrap: anywhere; /* long emails stay inside the box */
+}
+.account-name {
+  color: #222;
+  font-weight: 700;
+}
+.account-email {
+  font-size: 12px;
+  font-weight: 400;
+}
+.site-header .account-panel a,
+.logout-btn {
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--green);
+  font: 700 14px "Instrument Sans", Arial, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.site-header .account-panel a:hover,
+.logout-btn:hover {
+  background: var(--mint);
+}
+.account-panel .logout-status {
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 400;
+}
+.account-panel .logout-status:empty {
+  display: none;
 }
 
 /* Mobile-only elements hidden on laptops and desktops */
@@ -281,6 +350,36 @@ body.nav-open {
     background: var(--green);
     color: #fff;
     filter: brightness(1.15);
+  }
+
+  /* In the side menu the profile menu sits at the bottom and opens in place */
+  .account-menu {
+    margin: auto 12px 0;
+  }
+  .account-menu summary {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 48px;
+    border-radius: 8px;
+  }
+  .summary-text {
+    display: inline;
+    color: var(--green);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .account-panel {
+    position: static;
+    width: 100%;
+    margin-top: 8px;
+    box-shadow: none;
+    border: 1px solid var(--tan);
+  }
+  .site-header nav .account-panel a {
+    margin: 0;
+    padding: 12px 8px;
   }
 
   .cols {
