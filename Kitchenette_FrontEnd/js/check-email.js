@@ -13,3 +13,9 @@ codePage({
     document.querySelector(".done").hidden = false;
   },
 });
+
+// Coming from Login, the account exists, so the SDD's direct wording is used.
+if (new URLSearchParams(location.search).get("from") === "login") {
+  document.querySelector("#code-form .hint").textContent =
+    "A 6-digit code was sent to your email. It expires in 5 minutes.";
+}

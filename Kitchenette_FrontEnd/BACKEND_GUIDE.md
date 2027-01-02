@@ -121,7 +121,9 @@ For every POST request, the front end automatically adds `csrfToken` to the JSON
 }
 ```
 
-- The shared navigation uses this response to decide whether to show Login or Logout. It does not use browser storage to decide whether a user is logged in.
+- For a logged-in Customer, also return `name` (full name) and `email`. The profile dropdown shows them (SDD 5.1).
+- The front end calls `logout.php` after 30 idle minutes in the browser. PHP must still expire idle sessions itself.
+- The shared navigation uses this response to decide whether to show Login or the profile menu. It does not use browser storage to decide whether a user is logged in.
 - This endpoint must work from `index.html`, the public pages, and the authentication pages.
 
 ### `registration.php` (POST)
@@ -162,7 +164,7 @@ Data sent: `action`, `email`, `flowToken`, `otp`, and `csrfToken`.
 - Confirm that the token belongs to this registration flow and this email.
 - Check the six-digit OTP, expiry, and remaining attempts.
 - On success, activate the Customer account and record the registration. Return `{ "success": true }` with a short message.
-- On failure, return `{ "success": false, "message": "The code is incorrect or has expired." }` (or a similarly safe message).
+- On failure, return `{ "success": false, "message": "Incorrect or expired OTP. Please try again." }` (or a similarly safe message).
 - Do not create a logged-in session just because the email was verified. The SDD's flow returns the user to Login after verification.
 
 **Action: `clickResendOtp`**
@@ -199,7 +201,7 @@ Data sent: `action: "submitLogin"`, `email`, `password`, `captchaToken`, and `cs
   "success": false,
   "unverified": true,
   "flowToken": "SERVER_GENERATED_OPAQUE_FLOW_TOKEN",
-  "message": "Your email is not verified. Verify it before logging in."
+  "message": "Account not verified. A verification code was sent to your email."
 }
 ```
 

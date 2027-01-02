@@ -1,57 +1,111 @@
+// A customer is logged out after 30 minutes without activity (SDD 1.1.8).
+const IDLE_LIMIT = 30 * 60 * 1000;
+// Only the time of the last activity is saved here, shared by all open tabs.
+const IDLE_KEY = "customerLastActive";
+
+// Remove temporary verification and password-reset details from this tab.
+function clearTemporaryData() {
+  ["registrationFlowToken", "registrationEmail", "resetToken", "resetEmail"].forEach(
+    (key) => sessionStorage.removeItem(key),
+  );
+  localStorage.removeItem(IDLE_KEY);
+}
+
+// Ask PHP to destroy the session.
+async function requestLogout() {
+  const { ok, result } = await KitchenetteAuth.post("logout.php", { action: "logout" });
+  if (!ok) throw new Error(result.message || "Logout could not be completed.");
+}
+
+// Watch for inactivity and log the customer out when the limit is reached.
+function startIdleTimer(base) {
+  let ended = false;
+
+  async function checkIdle() {
+    const last = Number(localStorage.getItem(IDLE_KEY));
+    if (ended) return;
+    if (!last) {
+      // Another tab already logged out, so this tab goes to Login too.
+      ended = true;
+      location.assign(base + "auth/login_customer.html");
+      return;
+    }
+    if (Date.now() - last < IDLE_LIMIT) return;
+
+    ended = true;
+    try {
+      await requestLogout();
+    } catch {
+      // PHP also expires the session by itself, so still leave this page.
+    }
+    clearTemporaryData();
+    location.assign(base + "auth/login_customer.html?timeout=1");
+  }
+
+  // Any click, key, touch or scroll counts as activity.
+  function markActive() {
+    checkIdle(); // first check whether it is already too late
+    if (!ended) localStorage.setItem(IDLE_KEY, Date.now());
+  }
+
+  if (!localStorage.getItem(IDLE_KEY)) localStorage.setItem(IDLE_KEY, Date.now());
+  checkIdle(); // covers a page opened after a long break
+  ["pointerdown", "keydown", "scroll", "touchstart"].forEach((name) =>
+    addEventListener(name, markActive, { passive: true }),
+  );
+  setInterval(checkIdle, 10000); // check every 10 seconds
+}
+
 // Ask PHP whether the current browser has a valid server session.
 async function updateAccountLink(header, base) {
-  const link = header.querySelector(".login-btn");
-  const status = header.querySelector(".logout-status");
-
   try {
-    // Use the server session, not browser storage, to decide whether to show Logout.
+    // Use the server session, not browser storage, to decide who is logged in.
     const session = await KitchenetteAuth.get("session_status.php");
-    if (session.authenticated !== true) return;
+    if (session.authenticated !== true) {
+      localStorage.removeItem(IDLE_KEY);
+      return;
+    }
 
-    // Replace Login with Logout after PHP confirms an active session.
-    link.textContent = "Logout";
-    link.href = "#logout";
+    // Swap the Login button for the profile icon and its dropdown.
+    const menu = header.querySelector(".account-menu");
+    header.querySelector(".login-btn").hidden = true;
+    menu.hidden = false;
 
-    // Send logout to PHP from every page that uses the shared header.
-    link.addEventListener("click", async (event) => {
-      event.preventDefault();
+    // textContent shows the name and email safely, as plain text.
+    menu.querySelector(".account-name").textContent = session.name || "";
+    menu.querySelector(".account-email").textContent = session.email || "";
 
-      // Ignore another click while the server logout request is still running.
-      if (link.getAttribute("aria-disabled") === "true") return;
-      link.setAttribute("aria-disabled", "true");
-      link.textContent = "Logging out...";
+    const isCustomer = !session.role || session.role === "Customer";
+    menu.querySelectorAll("[data-customer]").forEach((link) => {
+      link.hidden = !isCustomer;
+    });
+
+    const button = menu.querySelector(".logout-btn");
+    const status = menu.querySelector(".logout-status");
+    button.addEventListener("click", async () => {
+      button.disabled = true; // ignore a second click
+      button.textContent = "Logging out...";
       status.textContent = "";
 
       try {
-        // Ask PHP to destroy the session and record administrative logout when required.
-        const { ok, result } = await KitchenetteAuth.post("logout.php", {
-          action: "logout",
-        });
-
-        if (!ok) {
-          throw new Error(result.message || "Logout could not be completed.");
-        }
-
-        // Remove any temporary verification or password-reset tokens from this tab.
-        sessionStorage.removeItem("registrationFlowToken");
-        sessionStorage.removeItem("registrationEmail");
-        sessionStorage.removeItem("resetToken");
-        sessionStorage.removeItem("resetEmail");
-
+        await requestLogout();
+        clearTemporaryData();
         // Return to customer login only after PHP confirms logout.
         location.assign(base + "auth/login_customer.html");
       } catch (error) {
-        // Keep the page open and allow retry if PHP is unavailable.
-        link.removeAttribute("aria-disabled");
-        link.textContent = "Logout";
-        status.textContent = error.message || "Could not reach the server. Try logging out again.";
+        // Keep the page open and allow another try.
+        button.disabled = false;
+        button.textContent = "Logout";
+        status.textContent = error.message || "Could not reach the server. Try again.";
       }
     });
 
-    // Hide guest-only items when the server confirms an active customer session.
+    // Hide guest-only items when the server confirms an active session.
     document.querySelectorAll("[data-guest]").forEach((item) => {
       item.hidden = true;
     });
+
+    if (isCustomer) startIdleTimer(base);
   } catch {
     // Keep the public Login link when the session service is not available.
   }
@@ -63,7 +117,9 @@ document.querySelectorAll("[data-include]").forEach(async (box) => {
 
   try {
     // Load the selected shared HTML file.
-    const response = await fetch(`${base}includes/${box.dataset.include}.html`);
+    const response = await fetch(`${base}includes/${box.dataset.include}.html`, {
+      cache: "no-cache", // always use the newest header and footer
+    });
     if (!response.ok) return;
 
     const part = document.createElement("template");
@@ -147,4 +203,19 @@ document.addEventListener("keydown", (event) => {
 // Close the drawer when the screen becomes wide enough for the full navigation.
 matchMedia("(min-width: 1024px)").addEventListener("change", (event) => {
   if (event.matches) setNavOpen(false);
+});
+
+// Close the profile dropdown when clicking outside it or pressing Escape.
+document.addEventListener("click", (event) => {
+  const menu = document.querySelector(".account-menu[open]");
+  if (menu && !menu.contains(event.target)) menu.open = false;
+});
+document.addEventListener("keydown", (event) => {
+  const menu = document.querySelector(".account-menu[open]");
+  if (menu && event.key === "Escape") menu.open = false;
+});
+
+// The Back button can show a saved copy of a page, so reload it to check the session.
+addEventListener("pageshow", (event) => {
+  if (event.persisted) location.reload();
 });
