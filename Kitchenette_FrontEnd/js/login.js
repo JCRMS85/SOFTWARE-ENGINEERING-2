@@ -11,7 +11,7 @@ document.querySelector("#close-unverified").addEventListener("click", () => {
 // Continue to email verification when PHP has issued a registration flow token.
 document.querySelector("#go-verify").addEventListener("click", () => {
   if (sessionStorage.getItem("registrationFlowToken")) {
-    location.assign("check-email.html");
+    location.assign("check-email.html?from=login"); // tells the next page why
   }
 });
 
@@ -31,7 +31,9 @@ function startLockCountdown(seconds) {
       return;
     }
     button.disabled = true;
-    showMessage(form, `Account or IP temporarily locked. Try again in ${left} seconds.`);
+    const minutes = String(Math.floor(left / 60)).padStart(2, "0");
+    const secs = String(left % 60).padStart(2, "0");
+    showMessage(form, `Login temporarily locked\nToo many failed attempts. Try again in ${minutes}:${secs}.`);
   }
 
   showTimeLeft();
@@ -101,6 +103,7 @@ form.addEventListener("submit", async (event) => {
       // Use only a same-site redirect supplied by the backend.
       const nextPage = new URL(result.redirectUrl || "../index.html", location.href);
       const safePage = nextPage.origin === location.origin ? nextPage.href : "../index.html";
+      localStorage.setItem("customerLastActive", Date.now()); // start the idle timer
       location.assign(safePage);
       return;
     }
@@ -124,7 +127,7 @@ form.addEventListener("submit", async (event) => {
       sessionStorage.setItem("registrationEmail", address);
       sessionStorage.removeItem("cooldown_registrationFlowToken");
       popup.querySelector(".form-error").textContent =
-        result.message || "Your email is not verified. Verify it before logging in.";
+        result.message || "Account not verified. A verification code was sent to your email.";
       popup.showModal();
       return;
     }
@@ -137,8 +140,13 @@ form.addEventListener("submit", async (event) => {
   } finally {
     // Allow another login attempt and refresh the one-use CAPTCHA token.
     // Keep the button off while a lock countdown is running.
-    const locked = form.querySelector(".form-error").textContent.startsWith("Account or IP");
+    const locked = form.querySelector(".form-error").textContent.startsWith("Login temporarily locked");
     button.disabled = locked;
     resetCaptcha();
   }
 });
+
+// Explain why the customer is back on this page after 30 idle minutes.
+if (new URLSearchParams(location.search).has("timeout")) {
+  showMessage(form, "You were logged out\nYou were inactive for 30 minutes. Please log in again.");
+}

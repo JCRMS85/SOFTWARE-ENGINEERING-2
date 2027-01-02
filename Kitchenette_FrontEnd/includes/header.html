@@ -29,7 +29,24 @@
     <a href="pages/packages.html">Packages &amp; Pricing</a>
     <a href="pages/contact.html">Contact Us</a>
     <a class="login-btn" href="auth/login_customer.html">Login</a>
-    <span class="logout-status" role="status" aria-live="polite"></span>
+    <!-- Profile menu, shown only after PHP says the customer is logged in -->
+    <details class="account-menu" hidden>
+      <summary aria-label="My account">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+        </svg>
+        <span class="summary-text">My Account</span>
+      </summary>
+      <div class="account-panel">
+        <p class="account-name"></p>
+        <p class="account-email"></p>
+        <a data-customer href="shared/profile.html">My Profile</a>
+        <a data-customer href="customer/my-appointments.html">My Appointments</a>
+        <button type="button" class="logout-btn">Logout</button>
+        <p class="logout-status" role="status"></p>
+      </div>
+    </details>
   </nav>
   <div class="nav-backdrop" aria-hidden="true"></div>
 </header>

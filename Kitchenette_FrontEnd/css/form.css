@@ -387,9 +387,23 @@ dialog::backdrop {
   display: none;
 }
 /* "Account not verified" pop-up */
-#unverified .submit-btn {
-  width: 100%;
+#unverified .dialog-actions {
+  display: flex;
+  gap: 8px;
   margin-top: 16px;
+}
+#unverified button {
+  flex: 1; /* two equal buttons side by side */
+  min-height: 46px;
+}
+.secondary-btn {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* Locked for 5 minutes: black button, greyed-out "Register Account" */
