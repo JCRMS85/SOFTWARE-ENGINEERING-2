@@ -64,6 +64,9 @@ async function submitLogin(event) {
       showLockoutState(result.lockSeconds);
     } else {
       if (result.errors?.captcha) showBelow("captcha-error", result.errors.captcha);
+      // Show PHP's field errors under the matching inputs.
+      if (result.errors?.email) showFieldError(email, result.errors.email);
+      if (result.errors?.password) showFieldError(password, result.errors.password);
       showErrorMessage(form, result.message || "Invalid email or password.");
     }
   } catch (error) {

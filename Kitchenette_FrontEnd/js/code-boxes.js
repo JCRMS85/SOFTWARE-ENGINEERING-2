@@ -92,7 +92,11 @@ function codePage({ file, tokenKey, emailKey, verifyAction, onVerified, extraDat
       }
 
       if (!ok) {
-        showErrorMessage(form, result.message || "Incorrect or expired OTP. Please try again.");
+        // Use a fallback that matches the action that failed.
+        const fallback = data.action === "clickResendOtp"
+          ? "The code could not be resent. Please try again."
+          : "Incorrect or expired OTP. Please try again.";
+        showErrorMessage(form, result.message || fallback);
         return false;
       }
 

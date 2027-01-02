@@ -18,7 +18,9 @@ startIdleTimer("../", 15 * 60 * 1000, "auth/kitchen_&_management_portal.html");
 // Send visitors without a session back to login. PHP must also protect dashboard data.
 KitchenetteAuth.get("session_status.php")
   .then((session) => {
-    if (session.authenticated !== true) redirectToLogin();
+    // Customers (or a session with no role, as in include.js) cannot stay here.
+    const isCustomer = !session.role || session.role === "Customer";
+    if (session.authenticated !== true || isCustomer) redirectToLogin();
   })
   // The endpoint is not built yet, so stay on the page if it cannot be read.
   .catch(() => {});
